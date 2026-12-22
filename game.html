@@ -3,832 +3,660 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Информатика-Марио: 13 уровней ОГЭ</title>
+<meta name="theme-color" content="#5c94fc">
+<title>Информатика-Марио: ОГЭ по информатике — 5 вариантов по 16 заданий</title>
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
-    :root {
-        --bg-color: #5c94fc;
-        --block-color: #e52521;
-        --block-border: #8b0000;
-        --pipe-color: #43b047;
-        --text-color: #fff;
-    }
-
-    /* 13 уникальных тем */
-    body.theme-1 { --bg-color: #5c94fc; --block-color: #e52521; --block-border: #8b0000; }
-    body.theme-2 { --bg-color: #1b3a2a; --block-color: #8b5a2b; --block-border: #4a3015; }
-    body.theme-3 { --bg-color: #0a0714; --block-color: #ff4dd2; --block-border: #8a0066; }
-    body.theme-4 { --bg-color: #051524; --block-color: #22b8cf; --block-border: #0b5b6b; }
-    body.theme-5 { --bg-color: #1a0805; --block-color: #ff7a3d; --block-border: #993d15; }
-    body.theme-6 { --bg-color: #e0f7fa; --block-color: #00796b; --block-border: #004d40; }
-    body.theme-7 { --bg-color: #f5e6ca; --block-color: #d84315; --block-border: #bf360c; }
-    body.theme-8 { --bg-color: #1d4b21; --block-color: #8bc34a; --block-border: #33691e; }
-    body.theme-9 { --bg-color: #37474f; --block-color: #ff9800; --block-border: #e65100; }
-    body.theme-10 { --bg-color: #4a148c; --block-color: #9c27b0; --block-border: #4a148c; }
-    body.theme-11 { --bg-color: #212121; --block-color: #9e9e9e; --block-border: #616161; }
-    body.theme-12 { --bg-color: #3e2723; --block-color: #f44336; --block-border: #b71c1c; }
-    body.theme-13 { --bg-color: #000000; --block-color: #ffd700; --block-border: #b8860b; }
-
-    * { box-sizing: border-box; user-select: none; }
-
-    body {
-        margin: 0; padding: 0;
-        background-color: var(--bg-color);
-        font-family: 'Press Start 2P', monospace;
-        color: var(--text-color);
-        height: 100vh;
-        overflow: hidden;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        transition: background-color 0.5s;
-    }
-
-    /* Облака */
-    .cloud { position: absolute; background: #fff; width: 100px; height: 40px; border-radius: 20px; opacity: 0.8; animation: float 20s linear infinite; z-index: 0; }
-    .cloud::before, .cloud::after { content: ''; position: absolute; background: #fff; border-radius: 50%; }
-    .cloud::before { width: 50px; height: 50px; top: -20px; left: 15px; }
-    .cloud::after { width: 70px; height: 70px; top: -30px; left: 45px; }
-    .c1 { top: 10%; left: -20%; animation-duration: 25s; }
-    .c2 { top: 30%; left: -40%; animation-duration: 35s; }
-    .c3 { top: 50%; left: -10%; animation-duration: 28s; }
-    @keyframes float { from { transform: translateX(-100px); } to { transform: translateX(100vw); } }
-
-    /* Главное меню */
-    #main-menu { position: relative; z-index: 10; text-align: center; background: rgba(0,0,0,0.85); padding: 30px; border: 4px solid #fff; border-radius: 12px; max-width: 900px; width: 95%; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 0 rgba(0,0,0,0.5); }
-    h1 { font-size: 22px; color: #ffd700; text-shadow: 4px 4px 0 #e52521; margin-bottom: 10px; line-height: 1.4; }
-    .subtitle { font-size: 10px; color: #ccc; margin-bottom: 20px; }
-    
-    .levels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
-    
-    .level-btn { background: var(--block-color); color: #fff; border: 4px solid #fff; padding: 15px; font-family: inherit; font-size: 10px; cursor: pointer; border-radius: 8px; box-shadow: 0 6px 0 var(--block-border); transition: transform 0.1s, box-shadow 0.1s; text-align: left; display: flex; flex-direction: column; justify-content: space-between; }
-    .level-btn:hover { transform: translateY(-2px); }
-    .level-btn:active { transform: translateY(6px); box-shadow: 0 0 0 var(--block-border); }
-    .level-btn span { font-size: 8px; margin-top: 8px; color: #ffd700; }
-
-    /* Игровой экран */
-    #game-screen { display: none; width: 100%; height: 100%; position: relative; z-index: 10; flex-direction: column; }
-    
-    .hud { display: flex; justify-content: space-between; padding: 15px 20px; background: #000; border-bottom: 4px solid #fff; font-size: 10px; z-index: 20; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .hud span { color: #ffd700; }
-    .hud .timer { color: #ff8c00; }
-
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: rgba(0,0,0,0.5); }
-    .back-to-hub { background: #e52521; color: #fff; text-decoration: none; padding: 8px 15px; border: 3px solid #fff; border-radius: 6px; font-size: 10px; box-shadow: 0 4px 0 #8b0000; transition: 0.1s; display: inline-block; }
-    .back-to-hub:active { transform: translateY(4px); box-shadow: none; }
-
-    .question-container { margin: 10px auto; background: #fff; color: #000; padding: 15px; border: 4px solid #000; border-radius: 8px; width: 95%; max-width: 800px; font-size: 10px; line-height: 1.6; text-align: center; box-shadow: inset -4px -4px 0 #ccc; white-space: pre-wrap; z-index: 20; min-height: 80px; display: flex; flex-direction: column; justify-content: center; }
-
-    /* Игровое поле (Платформер) */
-    .play-area { flex: 1; position: relative; overflow: hidden; border-bottom: 8px solid #c84c0c; background: rgba(0,0,0,0.2); }
-    .block-row { position: absolute; bottom: 180px; width: 100%; display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; padding: 0 10px; }
-    .block-row.shake { animation: rowShake 0.5s ease; }
-    @keyframes rowShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
-
-    .q-block { width: 80px; height: 80px; background: var(--block-color); border: 4px solid #fff; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 10px; text-align: center; color: #fff; cursor: pointer; box-shadow: inset -6px -6px 0 rgba(0,0,0,0.3), 0 6px 0 var(--block-border); transition: transform 0.1s; padding: 5px; word-break: break-all; position: relative; }
-    .q-block::before { content: '❓'; position: absolute; font-size: 20px; opacity: 0.3; }
-    .q-block span { position: relative; z-index: 2; font-weight: bold; }
-
-    .mario { position: absolute; bottom: 0; left: 50px; width: 50px; height: 50px; font-size: 50px; display: flex; justify-content: center; align-items: flex-end; z-index: 10; }
-
-    /* Модальные окна */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; justify-content: center; align-items: center; z-index: 100; padding: 20px; }
-    .modal-overlay.active { display: flex; animation: fadeIn 0.3s; }
-    
-    .modal-content { background: #fff; color: #000; border: 6px solid #000; border-radius: 12px; padding: 25px; max-width: 600px; width: 100%; text-align: center; box-shadow: 10px 10px 0 rgba(0,0,0,0.5); }
-    .modal-content h2 { font-size: 14px; color: #e52521; margin-top: 0; line-height: 1.4; }
-    .modal-content p { font-size: 10px; line-height: 1.6; margin-bottom: 20px; }
-    .modal-content .emoji-big { font-size: 50px; display: block; margin: 15px 0; }
-    
-    .continue-btn { background: #5c94fc; color: #fff; border: 4px solid #000; padding: 12px 24px; font-family: inherit; font-size: 10px; cursor: pointer; border-radius: 6px; box-shadow: 0 4px 0 #000; }
-    .continue-btn:active { transform: translateY(4px); box-shadow: none; }
-
-    /* Контейнер для видео и ссылок */
-    #modalMedia { display: none; margin: 20px 0; }
-    #modalMedia.active { display: block; animation: fadeIn 0.5s; }
-    #modalMedia iframe { width: 100%; aspect-ratio: 16/9; border: 4px solid #000; border-radius: 8px; }
-    
-    .media-link-btn { display: inline-block; background: #ff8c00; color: #fff; text-decoration: none; padding: 12px 24px; border: 4px solid #000; border-radius: 8px; font-size: 10px; font-weight: bold; box-shadow: 0 4px 0 #993d15; transition: transform 0.1s; }
-    .media-link-btn:active { transform: translateY(4px); box-shadow: none; }
-
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+:root { --bg-color:#5c94fc; --block-color:#e52521; --block-border:#8b0000; --pipe-color:#43b047; --text-color:#fff; --panel:#101018; --gold:#ffd700; }
+body.theme-space { --bg-color:#5c94fc; }
+body.theme-jungle { --bg-color:#1b3a2a; --block-color:#8b5a2b; --block-border:#4a3015; --pipe-color:#2d6a4f; }
+body.theme-cyber { --bg-color:#0a0714; --block-color:#ff4dd2; --block-border:#8a0066; --pipe-color:#4df0ff; }
+body.theme-ocean { --bg-color:#051524; --block-color:#22b8cf; --block-border:#0b5b6b; --pipe-color:#7be3ff; }
+body.theme-volcano { --bg-color:#1a0805; --block-color:#ff7a3d; --block-border:#993d15; --pipe-color:#ffc94d; }
+* { box-sizing:border-box; }
+html { min-height:100%; }
+body { margin:0; min-height:100vh; padding:20px 0; background:var(--bg-color); font-family:'Courier New', 'Lucida Console', monospace; color:var(--text-color); display:flex; flex-direction:column; align-items:center; overflow-x:hidden; transition:background-color .3s; }
+button { font-family:inherit; }
+button:focus-visible, [tabindex]:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+.cloud { position:fixed; background:#fff; width:100px; height:38px; border-radius:20px; opacity:.7; animation:float 26s linear infinite; z-index:0; pointer-events:none; }
+.cloud::before, .cloud::after { content:''; position:absolute; background:#fff; border-radius:50%; }
+.cloud::before { width:50px; height:50px; top:-20px; left:15px; }
+.cloud::after { width:66px; height:66px; top:-28px; left:45px; }
+.c1 { top:9%; left:-25%; animation-duration:25s; }
+.c2 { top:28%; left:-45%; animation-duration:35s; }
+.c3 { top:54%; left:-20%; animation-duration:30s; }
+@keyframes float { from { transform:translateX(-120px); } to { transform:translateX(110vw); } }
+#main-menu { position:relative; z-index:10; text-align:center; background:rgba(8,8,14,.9); padding:clamp(20px,4vw,38px); border:4px solid #fff; border-radius:12px; max-width:860px; width:94%; box-shadow:0 10px 0 rgba(0,0,0,.5); }
+h1 { font-size:clamp(18px,3.4vw,28px); color:var(--gold); text-shadow:4px 4px 0 #e52521; margin:0 0 12px; line-height:1.35; }
+.subtitle { font-size:clamp(10px,1.5vw,12px); color:#ddd; margin:0 0 22px; line-height:1.6; }
+.levels-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+@media (max-width:640px) { .levels-grid { grid-template-columns:1fr; } }
+.level-btn { background:var(--block-color); color:#fff; border:4px solid #fff; padding:14px 16px; font-size:12px; line-height:1.45; cursor:pointer; border-radius:8px; box-shadow:0 6px 0 var(--block-border); transition:transform .1s, box-shadow .1s; text-align:left; }
+.level-btn:hover { transform:translateY(-2px); }
+.level-btn:active { transform:translateY(6px); box-shadow:0 0 0 var(--block-border); }
+.level-btn small { display:block; font-size:9px; margin-top:7px; color:var(--gold); }
+.menu-help { margin:20px 0 0; font-size:10px; color:#ddd; line-height:1.7; }
+.menu-note { margin:12px 0 0; font-size:9px; color:#bdbdbd; line-height:1.55; }
+#game-screen { display:none; width:100%; min-height:100vh; flex-direction:column; position:relative; z-index:10; }
+.hud { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 18px; padding:11px 14px; background:#07070c; border-bottom:4px solid #fff; font-size:clamp(9px,1.2vw,11px); z-index:20; }
+.hud span { color:var(--gold); }
+.hud .timer { color:#ff8c00; }
+.hud-btn { background:#2d2d3a; color:#fff; border:2px solid #fff; border-radius:6px; padding:6px 10px; font-size:9px; cursor:pointer; }
+.hud-btn:hover { background:#44445a; }
+.question-wrap { width:100%; padding:0 10px; }
+.question-container { margin:14px auto; background:#fff; color:#111; padding:15px 18px; border:4px solid #111; border-radius:8px; width:min(960px, 96vw); font-size:clamp(11px,1.35vw,14px); line-height:1.55; text-align:center; box-shadow:inset -4px -4px 0 #ccc; z-index:20; overflow-wrap:anywhere; }
+.task-label { display:inline-block; margin-bottom:9px; padding:5px 10px; border-radius:4px; background:#111; color:var(--gold); font-size:clamp(9px,1.1vw,11px); line-height:1.4; }
+#questionText { white-space:pre-wrap; overflow-wrap:anywhere; }
+.shuffle-notice { margin-top:10px; color:#c41d1d; font-weight:bold; font-size:clamp(9px,1.15vw,12px); }
+.play-area { flex:1; min-height:400px; position:relative; overflow:hidden; border-bottom:8px solid #c84c0c; background:rgba(0,0,0,.18); }
+.block-row { position:absolute; bottom:170px; left:50%; transform:translateX(-50%); width:96%; display:flex; justify-content:center; align-items:flex-end; gap:clamp(8px,2vw,30px); }
+.block-row.shake { animation:rowShake .45s ease; }
+@keyframes rowShake { 0%,100%{transform:translateX(-50%);} 30%{transform:translateX(calc(-50% - 8px));} 70%{transform:translateX(calc(-50% + 8px));} }
+.q-block { width:clamp(78px, 17vw, 172px); min-height:78px; padding:6px 5px; background:var(--block-color); border:4px solid #fff; border-radius:8px; display:flex; justify-content:center; align-items:center; text-align:center; font-size:clamp(8px, 1vw, 12px); line-height:1.25; color:#fff; cursor:pointer; box-shadow:inset -6px -6px 0 rgba(0,0,0,.25), 0 6px 0 var(--block-border); transition:transform .1s, background-color .15s; white-space:pre-line; overflow-wrap:anywhere; word-break:break-word; position:relative; }
+.q-block:hover { transform:translateY(-3px); }
+.q-block:active { transform:translateY(2px); }
+.q-block::before { content:'❓'; position:absolute; font-size:18px; opacity:.22; pointer-events:none; }
+.q-block span { position:relative; z-index:2; }
+.q-block.is-correct { background:#2e8b3a !important; }
+.q-block.is-wrong { background:#555 !important; }
+.mario { position:absolute; bottom:8px; left:50px; width:48px; height:48px; font-size:40px; line-height:48px; text-align:center; z-index:10; pointer-events:none; }
+.ground { position:absolute; left:0; right:0; bottom:0; height:8px; background:#8b4513; }
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.82); display:none; justify-content:center; align-items:center; z-index:100; padding:16px; overflow-y:auto; }
+.modal-overlay.active { display:flex; }
+.modal-content { background:#fff; color:#111; border:6px solid #111; border-radius:12px; padding:24px 22px; max-width:640px; width:100%; text-align:center; box-shadow:10px 10px 0 rgba(0,0,0,.45); margin:auto; }
+.modal-content h2 { font-size:clamp(15px,2.2vw,20px); color:#2e8b3a; margin:0 0 6px; line-height:1.35; }
+.modal-emoji { font-size:48px; display:block; margin:8px 0 10px; }
+.modal-text { font-size:12px; line-height:1.6; margin:0 0 14px; }
+.feedback-explanation { text-align:left; white-space:pre-line; background:#f1f4fb; border-left:5px solid #5c94fc; padding:10px 12px; margin:12px 0; font-size:11px; line-height:1.6; color:#1b2233; }
+.modal-score { color:#b25b00; font-weight:bold; font-size:12px; margin:8px 0; }
+.continue-btn { background:#5c94fc; color:#fff; border:4px solid #111; padding:12px 22px; font-size:12px; cursor:pointer; border-radius:6px; box-shadow:0 4px 0 #111; }
+.continue-btn:active { transform:translateY(4px); box-shadow:none; }
+@media (max-width:640px) {
+  body { padding:12px 0; }
+  .play-area { min-height:360px; }
+  .block-row { bottom:140px; width:97%; gap:7px; }
+  .q-block { width:clamp(72px, 21vw, 104px); min-height:68px; font-size:8px; border-width:3px; padding:4px 3px; }
+  .q-block::before { font-size:15px; }
+  .mario { font-size:34px; width:42px; height:42px; line-height:42px; left:16px; bottom:4px; }
+  .ground { height:6px; }
+  .question-container { padding:11px 11px; margin:10px auto; }
+  .hud { gap:6px 10px; padding:8px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud, .block-row.shake { animation:none; }
+}
 </style>
 </head>
-<body class="theme-1">
+<body class="theme-space">
+<div class="cloud c1"></div>
+<div class="cloud c2"></div>
+<div class="cloud c3"></div>
 
-    <div class="cloud c1"></div>
-    <div class="cloud c2"></div>
-    <div class="cloud c3"></div>
+<div id="main-menu">
+  <h1>ИНФОРМАТИКА-МАРИО</h1>
+  <div class="subtitle">ОГЭ по информатике · 5 вариантов по 16 заданий<br>Структура и типы заданий — как в ОГЭ: часть 1 (1–12) и компьютерная часть (13–16)</div>
+  <div class="levels-grid" id="levelsGrid"></div>
+  <div class="menu-help">Управление: ⬅️ ➡️ — двигаться, ⬆️ или ПРОБЕЛ — прыгать.<br>Или просто нажми на нужный блок с ответом.</div>
+  <div class="menu-note">Задания 13–16 в игре представлены в тестовом формате: на экзамене они выполняются на компьютере и сохраняются в файлах.</div>
+</div>
 
-    <!-- ГЛАВНОЕ МЕНЮ -->
-    <div id="main-menu">
-        <h1>ИНФОРМАТИКА-МАРИО</h1>
-        <div class="subtitle">13 уровней сложности. Прыгай на блоки, чтобы ответить!</div>
-        <div class="levels-grid" id="levels-grid">
-            <!-- Генерируется через JS -->
-        </div>
-        <div style="margin-top: 20px;">
-            <a href="index.html" class="back-to-hub">↩ ВЕРНУТЬСЯ В ХАБ (ГЛАВНОЕ МЕНЮ)</a>
-        </div>
+<div id="game-screen">
+  <div class="hud">
+    <div>МОНЕТЫ: <span id="scoreDisplay">0</span></div>
+    <div>МИР: <span id="levelDisplay">1</span></div>
+    <div>ЗАДАНИЕ: <span id="qProgress">1/16</span></div>
+    <div>ЖИЗНИ: <span id="livesDisplay">❤️❤️❤️</span></div>
+    <div class="timer">⏱️ ДО ПЕРЕМЕШИВАНИЯ: <span id="shuffleTimerDisplay">8:00</span></div>
+    <button class="hud-btn" id="backToMenuBtn" type="button">Меню</button>
+  </div>
+  <div class="question-wrap">
+    <div class="question-container">
+      <div class="task-label" id="taskLabel"></div>
+      <div id="questionText">Загрузка задания…</div>
+      <div class="shuffle-notice" id="shuffleNotice" hidden>⏳ Время вышло! Блоки с ответами перемешаны.</div>
     </div>
+  </div>
+  <div class="play-area" id="playArea">
+    <div class="block-row" id="blockRow"></div>
+    <div class="mario" id="mario" aria-hidden="true">👨‍🔧</div>
+    <div class="ground" aria-hidden="true"></div>
+  </div>
+</div>
 
-    <!-- ИГРОВОЙ ЭКРАН -->
-    <div id="game-screen">
-        <div class="top-bar">
-            <a href="index.html" class="back-to-hub">↩ В ХАБ</a>
-        </div>
-        <div class="hud">
-            <div>МОНЕТЫ: <span id="scoreDisplay">0</span></div>
-            <div>УРОВЕНЬ: <span id="levelDisplay">1</span></div>
-            <div>ЗАДАНИЕ: <span id="qProgress">1/16</span></div>
-            <div>ЖИЗНИ: <span id="livesDisplay">❤️❤️❤️</span></div>
-            <div class="timer">⏱️ ДО ПЕРЕМЕШИВАНИЯ: <span id="shuffleTimerDisplay">8:00</span></div>
-        </div>
-        <div class="question-container" id="questionText">Загрузка вопроса...</div>
-        <div class="play-area" id="playArea">
-            <div class="block-row" id="blockRow"></div>
-            <div class="mario" id="mario">👨‍🔧</div>
-        </div>
-    </div>
-
-    <!-- МОДАЛЬНОЕ ОКНО -->
-    <div class="modal-overlay" id="modal">
-        <div class="modal-content">
-            <h2 id="modalTitle"></h2>
-            <span class="emoji-big" id="modalEmoji"></span>
-            <p id="modalText"></p>
-            <div id="modalMedia"></div>
-            <button class="continue-btn" id="modalBtn">Продолжить</button>
-        </div>
-    </div>
+<div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-content">
+    <h2 id="modalTitle"></h2>
+    <span class="modal-emoji" id="modalEmoji" aria-hidden="true"></span>
+    <div class="modal-text" id="modalText"></div>
+    <button class="continue-btn" id="modalBtn" type="button">Продолжить</button>
+  </div>
+</div>
 
 <script>
-/* =========================================================
-   НАСТРОЙКИ МЕДИА-БОНУСОВ (ДЕТСКИЕ ПЕСНИ И СТРАШНЫЕ ВИДЕО VK)
-   ========================================================= */
-const MEDIA_REWARDS = [
-    // 4 детских песенных видео
-    { type: 'video', url: 'https://vkvideo.ru/video-228364761_456239244', title: 'ДЕТСКАЯ ПЕСЕНКА', text: ' подпевай!', btnText: 'Смотреть в VK' },
-    { type: 'video', url: 'https://vkvideo.ru/video-230008722_456239137', title: 'ПЕСНЯ', text: 'трогательный клип.', btnText: 'Смотреть в VK' },
-    { type: 'video', url: 'https://vkvideo.ru/playlist/-232169749_1', title: 'ВЕСЁЛЫЙ МУЛЬТИК', text: 'песенка про дружбу.', btnText: 'Смотреть в VK' },
-    { type: 'video', url: 'https://vkvideo.ru/video-226915248_456239055', title: 'ДОБРАЯ ПЕСНЯ', text: '«легендарная песня.', btnText: 'Смотреть в VK' },
-    
-    // 4 страшных видео (скримеры)
-    { type: 'video', url: 'https://vkvideo.ru/video-7602844_157234365', title: 'ДЕТСКАЯ ПЕСЕНКА', text: '«Clowns will eat Bart» — не для слабонервных.', btnText: 'Смотреть в VK (Осторожно!)' },
-    { type: 'video', url: 'https://vkvideo.ru/video-226695729_456256942', title: 'ДЕТСКАЯ ПЕСЕНКА', text: 'Внезапный испуг. Будь готов!', btnText: 'Смотреть в VK (Осторожно!)' },
-    { type: 'video', url: 'https://vkvideo.ru/video-98255903_456239077', title: 'ДЕТСКАЯ ПЕСЕНКА', text: 'Странные звуки и неожиданный конец.', btnText: 'Смотреть в VK (Осторожно!)' },
-    { type: 'video', url: 'https://vkvideo.ru/video-116325317_456239021', title: 'ДЕТСКАЯ ПЕСЕНКА', text: 'Проверь свою нервную систему!', btnText: 'Смотреть в VK (Осторожно!)' },
-];
+const LEVELS = [{"theme":"theme-space","name":"Космос","questions":[{"num":1,"topic":"Оценка информационного объёма текста","q":"В кодировке Unicode каждый символ кодируется 16 битами. Вова написал текст: «ОБЖ, химия, физика, алгебра, биология, география, литература, информатика». Ученик удалил название одного предмета, а также лишние запятую и пробел. Размер предложения уменьшился на 16 байт. Напишите вычеркнутое название.","opts":["физика","химия","биология","география"],"a":0,"explain":"16 бит = 2 байта на символ. Вместе с запятой и пробелом удалено 16 байт, то есть 8 символов. Значит, в слове 6 букв. Под условие подходит только «физика»."},{"num":2,"topic":"Декодирование кодовой последовательности","q":"Разведчик передал радиограмму: «•—•• ••• —». Известно, что использовались только буквы: А(•—), Д(•••), Ж(•—••), Л(—). Определите текст радиограммы.","opts":["ЖДЛ","ДЖЛ","ЖЛД","ЛДЖ"],"a":0,"explain":"Сопоставляем каждую группу символов с буквой: •—•• → Ж, ••• → Д, — → Л. Получаем «ЖДЛ»."},{"num":3,"topic":"Определение истинности высказывания","q":"Напишите наименьшее натуральное число x, для которого истинно высказывание: НЕ (x \u003c 5) И (x \u003c 7)","opts":["5","8","4","7"],"a":0,"explain":"НЕ (x \u003c 5) означает x ≥ 5. Вместе с условием x \u003c 7 получаем x = 5 или 6. Наименьшее — 5."},{"num":4,"topic":"Анализ моделей объектов (кратчайший путь)","q":"Между населёнными пунктами A, B, C, D и E построены дороги, протяжённость которых указана в списке: A–B = 2, A–C = 5, B–C = 1, B–D = 4, C–D = 2, C–E = 6, D–E = 1. Определите длину кратчайшего пути между пунктами A и E, проходящего через пункт C.","opts":["6","7","8","9"],"a":0,"explain":"Считаем две части пути: A → C = 3, C → E = 3. Итог: 3 + 3 = 6."},{"num":5,"topic":"Анализ алгоритмов для исполнителя","q":"У исполнителя Вычислитель две команды: 1 — умножь на 3; 2 — прибавь 2. Составьте алгоритм получения из числа 3 числа 37, содержащий не более 5 команд. В ответе запишите последовательность номеров команд (пять цифр).","opts":["12122","11221","21212","22112"],"a":0,"explain":"Проверяем алгоритм 12122 по шагам: получаем 37. Остальные последовательности приводят к другому числу."},{"num":6,"topic":"Анализ программ с ветвлениями","q":"Программа получает на вход три числа s, t и A. Если (s \u003c 10) И (t > A), программа выводит «YES», иначе — «NO». Для приведённых пар (s, t): (1, 2), (11, 2), (1, 12), (11, 12), (5, 5). Укажите целое значение A, при котором программа выведет «YES» ровно 2 раза.","opts":["3","1","5","6"],"a":0,"explain":"Подставляем A = 3: условие выполняется ровно у 2 пар. При остальных вариантах ответа количество «YES» другим."},{"num":7,"topic":"Адресация в сети Интернет","q":"Доступ к файлу com.xls на сервере tt.com. осуществляется по протоколу http. Фрагменты адреса файла закодированы цифрами: 1) com.; 2) xls; 3) tt.; 4) com; 5) .; 6) http; 7) /; 8) ://. Запишите последовательность цифр, которая образует адрес файла.","opts":["68317452","86317452","63817452","68137452"],"a":0,"explain":"Адрес файла: http://tt.com./com.xls. Ему соответствует последовательность 68317452."},{"num":8,"topic":"Поисковые запросы в сети Интернет","q":"В языке запросов поискового сервера для обозначения «ИЛИ» используется символ «|», для «И» — символ «&». В таблице приведены запросы: Диана & (Аврора | Паллада) — 800; Диана & Аврора & Паллада — 220; Диана & Аврора — 550. Найдите количество страниц по запросу Диана & Паллада.","opts":["470","430","500","530"],"a":0,"explain":"По формуле включений-исключений: 800 = 550 + искомое − 220. Отсюда искомое = 800 − 550 + 220 = 470."},{"num":9,"topic":"Анализ схем (графов)","q":"Сколько существует различных путей из пункта A в пункт G? Передвигаться можно только по стрелкам: A→B, A→D, B→C, B→E, C→E, C→G, D→E, D→F, E→G, E→F, F→G.","opts":["8","9","10","12"],"a":0,"explain":"Считаем пути с конца: число путей из каждой вершины равно сумме путей из следующих за ней вершин. Всего получается 8 различных путей."},{"num":10,"topic":"Запись чисел в разных системах счисления","q":"Среди чисел 100000₂, 45₁₀, 53₈ найдите наименьшее и запишите его в десятичной системе счисления.","opts":["32","45","43","33"],"a":0,"explain":"100000₂ = 32, 45₁₀ = 45, 53₈ = 43. Наименьшее число — 32."},{"num":11,"topic":"Поиск информации в файлах и каталогах","q":"В каталоге «Проза» нужно найти фамилию персонажа по фразе «служанка по имени Мавра». Какой порядок действий быстрее всего приведёт к ответу?","opts":["Открыть каталог «Проза», в поиске по содержимому ввести «Мавра», открыть найденный файл и найти рядом фамилию персонажа","Просмотреть только названия файлов и открыть файл с самым коротким названием","Открыть первый файл каталога и листать его до конца без поиска","Искать только файлы с расширением .txt, не используя поиск по тексту"],"a":0,"explain":"Задание 11 проверяет поиск информации в файлах и каталогах: сначала открываем нужный каталог, затем используем поиск по содержимому и работаем с найденным фрагментом."},{"num":12,"topic":"Определение количества и объёма файлов","q":"В каталоге находятся файлы: otchet.doc — 250 Кбайт; otchet.pdf — 180 Кбайт; foto1.jpg — 420 Кбайт; foto2.jpeg — 380 Кбайт; foto3.png — 350 Кбайт; text.txt — 40 Кбайт. Сколько всего файлов с расширениями .jpg и .jpeg содержится в каталоге?","opts":["2","1","3","4"],"a":0,"explain":"Подходят файлы: foto1.jpg (420 Кбайт), foto2.jpeg (380 Кбайт). Итого: 2."},{"num":13,"topic":"Создание презентации (13.1)","q":"Задание 13.1 — создание презентации. В каком формате нужно сохранить итоговый файл ответа?","opts":["*.odp","*.odt","*.ods","*.txt"],"a":0,"explain":"В ОГЭ 2026/2027 для задания 13.1 (презентация) допустимый формат файла ответа — *.odp."},{"num":14,"topic":"Обработка данных в электронной таблице","q":"В электронную таблицу внесли данные о грузоперевозках (строки 2–6):\nA: Дата | B: Откуда | C: Куда | D: Расстояние, км | E: Бензин, л | F: Масса, кг\n1 окт | Липки | Берёзки | 432 | 63 | 770\n1 окт | Орехово | Дубки | 121 | 17 | 670\n1 окт | Осинки | Вязово | 333 | 47 | 830\n2 окт | Липки | Вязово | 384 | 54 | 730\n2 окт | Орехово | Липки | 210 | 28 | 540\nСколько всего поездок было совершено в пункт Вязово?","opts":["2","1","3","4"],"a":0,"explain":"В пункт Вязово ведут две поездки: из Осинков и из Липок. Ответ: 2."},{"num":15,"topic":"Составление программы для исполнителя «Робот»","q":"Исполнитель Робот находится в левом верхнем углу клетчатого поля размером 5×4 (5 клеток по горизонтали, 4 по вертикали) и смотрит вправо. Ему нужно попасть в правый нижний угол, двигаясь по верхней, а затем по правой границе поля, не задевая стен. Какой алгоритм подходит?","opts":["4 раза вправо, 3 раза вниз","3 раза вправо, 4 раза вниз","5 раз вправо, 3 раза вниз","4 раза вправо, 4 раза вниз"],"a":0,"explain":"От левого верхнего угла до правого нижнего нужно сделать 4 шагов по горизонтали и 3 шагов по вертикали в порядке, указанном в условии: 4 раза вправо, 3 раза вниз."},{"num":16,"topic":"Составление программы на языке программирования","q":"Что будет выведено в результате выполнения программы?\n\ns = 0\nfor i in range(1, 6):\n    s += i\nprint(s)","opts":["15","10","14","21"],"a":0,"explain":"Цикл берёт числа 1, 2, 3, 4, 5. Их сумма: 1 + 2 + 3 + 4 + 5 = 15."}]},{"theme":"theme-jungle","name":"Джунгли","questions":[{"num":1,"topic":"Оценка информационного объёма текста","q":"В кодировке Unicode каждый символ кодируется 16 битами. Вова написал текст: «Лев, еж, слон, олень, тюлень, жираф, кенгуру». Ученик удалил название одного животного, а также лишние запятую и пробел. Размер предложения уменьшился на 12 байт. Напишите вычеркнутое название.","opts":["слон","Лев","олень","тюлень"],"a":0,"explain":"16 бит = 2 байта на символ. Вместе с запятой и пробелом удалено 12 байт, то есть 6 символов. Значит, в слове 4 букв. Под условие подходит только «слон»."},{"num":2,"topic":"Декодирование кодовой последовательности","q":"Разведчик передал радиограмму: «—••• ••— •». Известно, что использовались только буквы: Б(—•••), В(••—), Е(•), Г(——•). Определите текст радиограммы.","opts":["БВЕ","ВБЕ","БЕВ","ЕБВ"],"a":0,"explain":"Сопоставляем каждую группу символов с буквой: —••• → Б, ••— → В, • → Е. Получаем «БВЕ»."},{"num":3,"topic":"Определение истинности высказывания","q":"Напишите наименьшее натуральное число x, для которого истинно высказывание: (x > 6) И НЕ (x > 9)","opts":["7","10","6","5"],"a":0,"explain":"НЕ (x > 9) означает x ≤ 9. Вместе с x > 6 получаем 7, 8, 9. Наименьшее — 7."},{"num":4,"topic":"Анализ моделей объектов (кратчайший путь)","q":"Между населёнными пунктами A, B, C, D и E построены дороги, протяжённость которых указана в списке: A–B = 4, A–C = 7, B–C = 2, B–D = 3, C–D = 1, C–E = 5, D–E = 4. Определите длину кратчайшего пути между пунктами A и E, проходящего через пункт C.","opts":["11","12","13","14"],"a":0,"explain":"Считаем две части пути: A → C = 6, C → E = 5. Итог: 6 + 5 = 11."},{"num":5,"topic":"Анализ алгоритмов для исполнителя","q":"У исполнителя Вычислитель две команды: 1 — умножь на 3; 2 — прибавь 2. Составьте алгоритм получения из числа 2 числа 28, содержащий не более 5 команд. В ответе запишите последовательность номеров команд (пять цифр).","opts":["12122","11221","21212","22112"],"a":0,"explain":"Проверяем алгоритм 12122 по шагам: получаем 28. Остальные последовательности приводят к другому числу."},{"num":6,"topic":"Анализ программ с ветвлениями","q":"Программа получает на вход три числа s, t и A. Если (s > 5) ИЛИ (t \u003c A), программа выводит «YES», иначе — «NO». Для приведённых пар (s, t): (1, 2), (6, 2), (1, 7), (6, 7), (-1, -2). Укажите целое значение A, при котором программа выведет «YES» ровно 3 раза.","opts":["0","-2","3","8"],"a":0,"explain":"Подставляем A = 0: условие выполняется ровно у 3 пар. При остальных вариантах ответа количество «YES» другим."},{"num":7,"topic":"Адресация в сети Интернет","q":"Доступ к файлу rus.doc на сервере obr.org. осуществляется по протоколу https. Фрагменты адреса файла закодированы цифрами: 1) rus; 2) org.; 3) https; 4) /; 5) doc; 6) ://; 7) obr.; 8) .. Запишите последовательность цифр, которая образует адрес файла.","opts":["36724185","63724185","37624185","36274185"],"a":0,"explain":"Адрес файла: https://obr.org./rus.doc. Ему соответствует последовательность 36724185."},{"num":8,"topic":"Поисковые запросы в сети Интернет","q":"В языке запросов поискового сервера для обозначения «ИЛИ» используется символ «|», для «И» — символ «&». В таблице приведены запросы: Ветер & (Гроза | Туман) — 900; Ветер & Гроза & Туман — 180; Ветер & Гроза — 620. Найдите количество страниц по запросу Ветер & Туман.","opts":["460","420","440","480"],"a":0,"explain":"По формуле включений-исключений: 900 = 620 + искомое − 180. Отсюда искомое = 900 − 620 + 180 = 460."},{"num":9,"topic":"Анализ схем (графов)","q":"Сколько существует различных путей из пункта A в пункт G? Передвигаться можно только по стрелкам: A→B, A→C, B→D, B→E, C→D, C→F, D→E, D→G, E→F, E→G, F→G.","opts":["9","10","11","13"],"a":0,"explain":"Считаем пути с конца: число путей из каждой вершины равно сумме путей из следующих за ней вершин. Всего получается 9 различных путей."},{"num":10,"topic":"Запись чисел в разных системах счисления","q":"Среди чисел 1101₂, 16₁₀, 17₈ найдите наименьшее и запишите его в десятичной системе счисления.","opts":["13","16","15","14"],"a":0,"explain":"1101₂ = 13, 16₁₀ = 16, 17₈ = 15. Наименьшее число — 13."},{"num":11,"topic":"Поиск информации в файлах и каталогах","q":"Нужно найти в каталоге «Поэзия» строку «мороз и солнце». Какое действие будет правильным первым шагом?","opts":["Открыть каталог «Поэзия» и воспользоваться поиском по содержимому файлов","Открыть все файлы по очереди и вручную искать строку","Искать файл только по его названию","Удалить лишние файлы из каталога, а затем открыть оставшиеся"],"a":0,"explain":"Поиск по содержимому в нужном каталоге сразу покажет файл с искомой строкой — это быстрее, чем проверять файлы по одному."},{"num":12,"topic":"Определение количества и объёма файлов","q":"В каталоге находятся файлы: a.jpg — 120 Кбайт; b.jpeg — 95 Кбайт; c.png — 210 Кбайт; d.jpg — 80 Кбайт; e.bmp — 300 Кбайт; f.txt — 15 Кбайт. Сколько всего файлов с расширением .jpg содержится в каталоге?","opts":["2","1","3","4"],"a":0,"explain":"Подходят файлы: a.jpg (120 Кбайт), d.jpg (80 Кбайт). Итого: 2."},{"num":13,"topic":"Текстовый документ (13.2)","q":"Задание 13.2 — набор и оформление текстового документа. В каком формате сохраняется файл ответа?","opts":["*.odt","*.odp","*.ods","*.txt"],"a":0,"explain":"Для задания 13.2 (текстовый документ) допустимый формат файла ответа — *.odt."},{"num":14,"topic":"Обработка данных в электронной таблице","q":"В электронную таблицу внесли данные о грузоперевозках (строки 2–6):\nA: Дата | B: Откуда | C: Куда | D: Расстояние, км | E: Бензин, л | F: Масса, кг\n1 окт | Липки | Берёзки | 432 | 63 | 770\n1 окт | Орехово | Дубки | 121 | 17 | 670\n1 окт | Осинки | Вязово | 333 | 47 | 830\n2 окт | Липки | Вязово | 384 | 54 | 730\n2 окт | Орехово | Липки | 210 | 28 | 540\nКаков суммарный расход бензина (в литрах) за 1 октября?","opts":["127","110","135","144"],"a":0,"explain":"За 1 октября: 63 + 17 + 47 = 127 литров."},{"num":15,"topic":"Составление программы для исполнителя «Робот»","q":"Исполнитель Робот находится в левом верхнем углу клетчатого поля размером 6×5 (6 клеток по горизонтали, 5 по вертикали) и смотрит вправо. Ему нужно попасть в правый нижний угол, двигаясь по верхней, а затем по правой границе поля, не задевая стен. Какой алгоритм подходит?","opts":["5 раз вправо, 4 раза вниз","4 раза вправо, 5 раз вниз","6 раз вправо, 4 раза вниз","5 раз вправо, 5 раз вниз"],"a":0,"explain":"От левого верхнего угла до правого нижнего нужно сделать 5 шагов по горизонтали и 4 шагов по вертикали в порядке, указанном в условии: 5 раз вправо, 4 раза вниз."},{"num":16,"topic":"Составление программы на языке программирования","q":"Что будет выведено в результате выполнения программы?\n\ns = 0\nfor i in range(1, 7):\n    if i % 2 == 0:\n        s += i\nprint(s)","opts":["12","6","10","21"],"a":0,"explain":"Условие i % 2 == 0 выполняется для 2, 4 и 6. Сумма: 2 + 4 + 6 = 12."}]},{"theme":"theme-cyber","name":"Киберпанк","questions":[{"num":1,"topic":"Оценка информационного объёма текста","q":"В кодировке Unicode каждый символ кодируется 16 битами. Вова написал текст: «яблоки, груши, персики, сливы, вишни, абрикосы». Ученик удалил название одного фрукта, а также лишние запятую и пробел. Размер предложения уменьшился на 18 байт. Напишите вычеркнутое название.","opts":["персики","яблоки","груши","вишни"],"a":0,"explain":"16 бит = 2 байта на символ. Вместе с запятой и пробелом удалено 18 байт, то есть 9 символов. Значит, в слове 7 букв. Под условие подходит только «персики»."},{"num":2,"topic":"Декодирование кодовой последовательности","q":"Разведчик передал радиограмму: «—•— ——— •—•». Известно, что использовались только буквы: К(—•—), О(———), Р(•—•), М(——). Определите текст радиограммы.","opts":["КОР","РОК","КРО","ОРК"],"a":0,"explain":"Сопоставляем каждую группу символов с буквой: —•— → К, ——— → О, •—• → Р. Получаем «КОР»."},{"num":3,"topic":"Определение истинности высказывания","q":"Напишите наименьшее натуральное число x, для которого ложно высказывание: (x > 3) ИЛИ НЕ ((x \u003c 4) И (x > 2))","opts":["3","2","4","5"],"a":0,"explain":"Высказывание ложно, только когда обе части «ИЛИ» ложны. При x = 3: (3 > 3) — ложь; (3 \u003c 4) и (3 > 2) — истина, НЕ от неё — ложь. Значит, x = 3."},{"num":4,"topic":"Анализ моделей объектов (кратчайший путь)","q":"Между населёнными пунктами A, B, C, D и E построены дороги, протяжённость которых указана в списке: A–B = 3, A–D = 6, B–C = 2, B–D = 1, C–D = 1, C–E = 4, D–E = 5. Определите длину кратчайшего пути между пунктами A и E, проходящего через пункт C.","opts":["9","10","11","12"],"a":0,"explain":"Считаем две части пути: A → C = 5, C → E = 4. Итог: 5 + 4 = 9."},{"num":5,"topic":"Анализ алгоритмов для исполнителя","q":"У исполнителя Вычислитель две команды: 1 — умножь на 2; 2 — прибавь 1. Составьте алгоритм получения из числа 3 числа 32, содержащий не более 5 команд. В ответе запишите последовательность номеров команд (пять цифр).","opts":["12211","11221","21212","22112"],"a":0,"explain":"Проверяем алгоритм 12211 по шагам: получаем 32. Остальные последовательности приводят к другому числу."},{"num":6,"topic":"Анализ программ с ветвлениями","q":"Программа получает на вход три числа s, t и A. Если (s > 4) ИЛИ (t > A), программа выводит «YES», иначе — «NO». Для приведённых пар (s, t): (4, 3), (9, 3), (4, 8), (9, 8), (7, 1). Укажите целое значение A, при котором программа выведет «YES» ровно 3 раза.","opts":["8","2","6","7"],"a":0,"explain":"Подставляем A = 8: условие выполняется ровно у 3 пар. При остальных вариантах ответа количество «YES» другим."},{"num":7,"topic":"Адресация в сети Интернет","q":"Доступ к файлу urok.doc на сервере mir.ru. осуществляется по протоколу https. Фрагменты адреса файла закодированы цифрами: 1) .; 2) urok; 3) https; 4) ru.; 5) ://; 6) doc; 7) /; 8) mir.. Запишите последовательность цифр, которая образует адрес файла.","opts":["35847216","53847216","38547216","35487216"],"a":0,"explain":"Адрес файла: https://mir.ru./urok.doc. Ему соответствует последовательность 35847216."},{"num":8,"topic":"Поисковые запросы в сети Интернет","q":"В языке запросов поискового сервера для обозначения «ИЛИ» используется символ «|», для «И» — символ «&». В таблице приведены запросы: Солнце & (Лето | Море) — 750; Солнце & Лето & Море — 160; Солнце & Лето — 480. Найдите количество страниц по запросу Солнце & Море.","opts":["430","400","420","450"],"a":0,"explain":"По формуле включений-исключений: 750 = 480 + искомое − 160. Отсюда искомое = 750 − 480 + 160 = 430."},{"num":9,"topic":"Анализ схем (графов)","q":"Сколько существует различных путей из пункта A в пункт G? Передвигаться можно только по стрелкам: A→B, A→C, B→C, B→D, C→E, D→F, E→F, E→G, F→G.","opts":["5","6","7","9"],"a":0,"explain":"Считаем пути с конца: число путей из каждой вершины равно сумме путей из следующих за ней вершин. Всего получается 5 различных путей."},{"num":10,"topic":"Запись чисел в разных системах счисления","q":"Среди чисел 10110₂, 25₁₀, 27₈ найдите наименьшее и запишите его в десятичной системе счисления.","opts":["22","25","23","24"],"a":0,"explain":"10110₂ = 22, 25₁₀ = 25, 27₈ = 23. Наименьшее число — 22."},{"num":11,"topic":"Поиск информации в файлах и каталогах","q":"В каталоге «Документы» нужно выяснить, в каком файле упоминается «инженер Петров». Как поступить рациональнее всего?","opts":["В поиске операционной системы выбрать папку «Документы», ввести «Петров» и открыть подходящий найденный файл","Открыть каждый документ и просмотреть его целиком","Искать файл по дате создания, не открывая содержимое","Переименовать файлы по алфавиту и открыть первый из них"],"a":0,"explain":"Поиск по ключевому слову внутри указанной папки позволяет быстро отобрать нужный документ среди множества файлов."},{"num":12,"topic":"Определение количества и объёма файлов","q":"В каталоге находятся файлы: povest.txt — 18 Кбайт; roman.txt — 42 Кбайт; stihi.txt — 12 Кбайт; photo.jpg — 350 Кбайт; plan.doc — 25 Кбайт. Каков суммарный объём файлов с расширением .txt (в Кбайт)?","opts":["72","60","66","84"],"a":0,"explain":"Подходят файлы: povest.txt (18 Кбайт), roman.txt (42 Кбайт), stihi.txt (12 Кбайт). Суммарный объём: 72 Кбайт."},{"num":13,"topic":"Создание презентации (13.1)","q":"Что нужно сделать в задании 13.1?","opts":["Создать презентацию по заданному образцу и сохранить её в формате .odp","Набрать и оформить текст по образцу и сохранить его в формате .odt","Обработать данные в электронной таблице и сохранить файл .ods","Составить алгоритм для исполнителя «Робот» и записать его в .txt"],"a":0,"explain":"Задание 13.1 — практическая работа с презентацией; результат сохраняется в формате .odp."},{"num":14,"topic":"Обработка данных в электронной таблице","q":"В электронную таблицу внесли данные о грузоперевозках (строки 2–7):\nA: Дата | B: Откуда | C: Куда | D: Расстояние, км | E: Бензин, л | F: Масса, кг\n1 окт | Липки | Берёзки | 432 | 63 | 770\n1 окт | Орехово | Дубки | 121 | 17 | 670\n1 окт | Осинки | Вязово | 333 | 47 | 830\n2 окт | Липки | Вязово | 384 | 54 | 730\n2 окт | Орехово | Липки | 210 | 28 | 540\n3 окт | Осинки | Берёзки | 260 | 39 | 800\nСколько поездок перевезли более 700 кг груза?","opts":["4","2","3","5"],"a":0,"explain":"Более 700 кг перевезли 4 поездки: 770, 830, 730 и 800 кг."},{"num":15,"topic":"Составление программы для исполнителя «Робот»","q":"Исполнитель Робот находится в левом верхнем углу клетчатого поля размером 6×5 (6 клеток по горизонтали, 5 по вертикали) и смотрит вправо. Ему нужно попасть в правый нижний угол, двигаясь сначала по левой, а затем по нижней границе поля, не задевая стен. Какой алгоритм подходит?","opts":["4 раза вниз, 5 раз вправо","5 раз вниз, 4 раза вправо","4 раза вниз, 4 раза вправо","6 раз вниз, 5 раз вправо"],"a":0,"explain":"От левого верхнего угла до правого нижнего нужно сделать 5 шагов по горизонтали и 4 шагов по вертикали в порядке, указанном в условии: 4 раза вниз, 5 раз вправо."},{"num":16,"topic":"Составление программы на языке программирования","q":"Что будет выведено в результате выполнения программы?\n\na = 5\nb = 3\na, b = b, a\nprint(a, b)","opts":["3 5","5 3","8 8","3 3"],"a":0,"explain":"Операция a, b = b, a меняет значения переменных местами, поэтому будут выведены числа 3 и 5."}]},{"theme":"theme-ocean","name":"Океан","questions":[{"num":1,"topic":"Оценка информационного объёма текста","q":"В кодировке Unicode каждый символ кодируется 16 битами. Вова написал текст: «роза, пион, тюльпан, гвоздика, ромашка, василёк». Ученик удалил название одного цветка, а также лишние запятую и пробел. Размер предложения уменьшился на 20 байт. Напишите вычеркнутое название.","opts":["гвоздика","тюльпан","ромашка","пион"],"a":0,"explain":"16 бит = 2 байта на символ. Вместе с запятой и пробелом удалено 20 байт, то есть 10 символов. Значит, в слове 8 букв. Под условие подходит только «гвоздика»."},{"num":2,"topic":"Декодирование кодовой последовательности","q":"Разведчик передал радиограмму: «••—— ••• —». Известно, что использовались только буквы: С(•••), Т(—), Ф(••——), У(••—). Определите текст радиограммы.","opts":["ФСТ","СФТ","ФТС","ТСФ"],"a":0,"explain":"Сопоставляем каждую группу символов с буквой: ••—— → Ф, ••• → С, — → Т. Получаем «ФСТ»."},{"num":3,"topic":"Определение истинности высказывания","q":"Напишите наименьшее натуральное число x, для которого истинно высказывание: НЕ (x \u003c 8) И (x \u003c 10)","opts":["8","10","7","11"],"a":0,"explain":"НЕ (x \u003c 8) означает x ≥ 8. Вместе с x \u003c 10 получаем 8 или 9. Наименьшее — 8."},{"num":4,"topic":"Анализ моделей объектов (кратчайший путь)","q":"Между населёнными пунктами A, B, C, D и E построены дороги, протяжённость которых указана в списке: A–B = 2, A–C = 8, B–C = 3, B–D = 5, C–D = 2, C–E = 7, D–E = 1. Определите длину кратчайшего пути между пунктами A и E, проходящего через пункт C.","opts":["8","9","10","11"],"a":0,"explain":"Считаем две части пути: A → C = 5, C → E = 3. Итог: 5 + 3 = 8."},{"num":5,"topic":"Анализ алгоритмов для исполнителя","q":"У исполнителя Вычислитель две команды: 1 — умножь на 2; 2 — прибавь 5. Составьте алгоритм получения из числа 1 числа 33, содержащий не более 5 команд. В ответе запишите последовательность номеров команд (пять цифр).","opts":["12112","11221","21212","22112"],"a":0,"explain":"Проверяем алгоритм 12112 по шагам: получаем 33. Остальные последовательности приводят к другому числу."},{"num":6,"topic":"Анализ программ с ветвлениями","q":"Программа получает на вход три числа s, t и A. Если (s \u003c 7) И (t \u003c A), программа выводит «YES», иначе — «NO». Для приведённых пар (s, t): (1, 4), (9, 4), (1, 9), (9, 9), (5, 2). Укажите целое значение A, при котором программа выведет «YES» ровно 2 раза.","opts":["6","2","3","10"],"a":0,"explain":"Подставляем A = 6: условие выполняется ровно у 2 пар. При остальных вариантах ответа количество «YES» другим."},{"num":7,"topic":"Адресация в сети Интернет","q":"Доступ к файлу file.txt на сервере test.ru. осуществляется по протоколу http. Фрагменты адреса файла закодированы цифрами: 1) file; 2) test.; 3) ://; 4) txt; 5) .; 6) http; 7) ru.; 8) /. Запишите последовательность цифр, которая образует адрес файла.","opts":["63278154","36278154","62378154","63728154"],"a":0,"explain":"Адрес файла: http://test.ru./file.txt. Ему соответствует последовательность 63278154."},{"num":8,"topic":"Поисковые запросы в сети Интернет","q":"В языке запросов поискового сервера для обозначения «ИЛИ» используется символ «|», для «И» — символ «&». В таблице приведены запросы: Космос & (Звезда | Планета) — 640; Космос & Звезда & Планета — 150; Космос & Звезда — 390. Найдите количество страниц по запросу Космос & Планета.","opts":["400","380","410","430"],"a":0,"explain":"По формуле включений-исключений: 640 = 390 + искомое − 150. Отсюда искомое = 640 − 390 + 150 = 400."},{"num":9,"topic":"Анализ схем (графов)","q":"Сколько существует различных путей из пункта A в пункт G? Передвигаться можно только по стрелкам: A→B, A→D, B→C, B→D, C→E, C→F, D→G, E→F, E→G, F→G.","opts":["5","6","7","9"],"a":0,"explain":"Считаем пути с конца: число путей из каждой вершины равно сумме путей из следующих за ней вершин. Всего получается 5 различных путей."},{"num":10,"topic":"Запись чисел в разных системах счисления","q":"Среди чисел 1111₂, 18₁₀, 21₈ найдите наименьшее и запишите его в десятичной системе счисления.","opts":["15","18","17","16"],"a":0,"explain":"1111₂ = 15, 18₁₀ = 18, 21₈ = 17. Наименьшее число — 15."},{"num":11,"topic":"Поиск информации в файлах и каталогах","q":"Нужно найти в каталоге «Архив» все файлы, в которых встречается словосочетание «полярная станция». Какой способ подходит?","opts":["Открыть каталог «Архив» и выполнить поиск по содержимому файлов по фразе «полярная станция»","Отсортировать файлы по размеру и открыть самые большие","Искать только по расширению .doc","Переместить файлы в другую папку и повторить попытку"],"a":0,"explain":"Поиск по содержимому по всей нужной папке находит все файлы с указанной фразой, а не только один файл."},{"num":12,"topic":"Определение количества и объёма файлов","q":"В каталоге находятся файлы: a.doc — 250 Кбайт; b.jpg — 420 Кбайт; c.txt — 40 Кбайт; d.png — 180 Кбайт; e.pdf — 300 Кбайт; f.rar — 520 Кбайт. Сколько файлов имеют размер более 200 Кбайт?","opts":["4","2","3","5"],"a":0,"explain":"Подходят файлы: a.doc (250 Кбайт), b.jpg (420 Кбайт), e.pdf (300 Кбайт), f.rar (520 Кбайт). Итого: 4."},{"num":13,"topic":"Текстовый документ (13.2)","q":"Какая программа нужна для выполнения задания 13.2?","opts":["Текстовый процессор","Табличный процессор","Редактор презентаций","Среда исполнителя «Робот»"],"a":0,"explain":"Задание 13.2 — набор и оформление текстового документа, поэтому используется текстовый процессор."},{"num":14,"topic":"Обработка данных в электронной таблице","q":"В электронную таблицу внесли данные о грузоперевозках (строки 2–6):\nA: Дата | B: Откуда | C: Куда | D: Расстояние, км | E: Бензин, л | F: Масса, кг\n1 окт | Липки | Берёзки | 432 | 63 | 770\n2 окт | Орехово | Берёзки | 250 | 37 | 650\n3 окт | Осинки | Берёзки | 310 | 45 | 720\n3 окт | Липки | Вязово | 384 | 54 | 730\n4 окт | Орехово | Дубки | 121 | 17 | 670\nКаково суммарное расстояние поездок в Берёзки (в километрах)?","opts":["992","932","972","1002"],"a":0,"explain":"В Берёзки: 432 + 250 + 310 = 992 км."},{"num":15,"topic":"Составление программы для исполнителя «Робот»","q":"Исполнитель Робот находится в левом верхнем углу клетчатого поля размером 4×6 (4 клеток по горизонтали, 6 по вертикали) и смотрит вправо. Ему нужно попасть в правый нижний угол, двигаясь по верхней, а затем по правой границе поля, не задевая стен. Какой алгоритм подходит?","opts":["3 раза вправо, 5 раз вниз","5 раз вправо, 3 раза вниз","3 раза вправо, 4 раза вниз","4 раза вправо, 5 раз вниз"],"a":0,"explain":"От левого верхнего угла до правого нижнего нужно сделать 3 шагов по горизонтали и 5 шагов по вертикали в порядке, указанном в условии: 3 раза вправо, 5 раз вниз."},{"num":16,"topic":"Составление программы на языке программирования","q":"Сколько раз выполнится тело цикла?\n\nfor i in range(3, 12, 2):\n    ...","opts":["5","3","4","6"],"a":0,"explain":"range(3, 12, 2) перебирает значения 3, 5, 7, 9, 11 — всего 5 значений."}]},{"theme":"theme-volcano","name":"Вулкан","questions":[{"num":1,"topic":"Оценка информационного объёма текста","q":"В кодировке Unicode каждый символ кодируется 16 битами. Вова написал текст: «Меркурий, Венера, Земля, Марс, Юпитер, Сатурн, Уран, Нептун». Ученик удалил название одного планеты, а также лишние запятую и пробел. Размер предложения уменьшился на 20 байт. Напишите вычеркнутое название.","opts":["Меркурий","Венера","Сатурн","Нептун"],"a":0,"explain":"16 бит = 2 байта на символ. Вместе с запятой и пробелом удалено 20 байт, то есть 10 символов. Значит, в слове 8 букв. Под условие подходит только «Меркурий»."},{"num":2,"topic":"Декодирование кодовой последовательности","q":"Разведчик передал радиограмму: «•——• —• ••». Известно, что использовались только буквы: П(•——•), Н(—•), И(••), Р(•—•). Определите текст радиограммы.","opts":["ПНИ","ПИН","НПИ","ИПН"],"a":0,"explain":"Сопоставляем каждую группу символов с буквой: •——• → П, —• → Н, •• → И. Получаем «ПНИ»."},{"num":3,"topic":"Определение истинности высказывания","q":"Напишите наименьшее натуральное число x, для которого истинно высказывание: (x > 12) И (x \u003c 15)","opts":["13","15","12","16"],"a":0,"explain":"Нужны натуральные числа больше 12 и меньше 15: это 13 и 14. Наименьшее — 13."},{"num":4,"topic":"Анализ моделей объектов (кратчайший путь)","q":"Между населёнными пунктами A, B, C, D и E построены дороги, протяжённость которых указана в списке: A–B = 5, A–C = 9, B–C = 3, B–D = 2, C–D = 4, C–E = 5, D–E = 2. Определите длину кратчайшего пути между пунктами A и E, проходящего через пункт C.","opts":["13","9","14","15"],"a":0,"explain":"Считаем две части пути: A → C = 8, C → E = 5. Итог: 8 + 5 = 13."},{"num":5,"topic":"Анализ алгоритмов для исполнителя","q":"У исполнителя Вычислитель две команды: 1 — умножь на 3; 2 — прибавь 1. Составьте алгоритм получения из числа 1 числа 20, содержащий не более 5 команд. В ответе запишите последовательность номеров команд (пять цифр).","opts":["21122","11221","21212","22112"],"a":0,"explain":"Проверяем алгоритм 21122 по шагам: получаем 20. Остальные последовательности приводят к другому числу."},{"num":6,"topic":"Анализ программ с ветвлениями","q":"Программа получает на вход три числа s, t и A. Если (s > 8) ИЛИ (t > A), программа выводит «YES», иначе — «NO». Для приведённых пар (s, t): (8, 2), (12, 2), (8, 6), (12, 6), (10, 4). Укажите целое значение A, при котором программа выведет «YES» ровно 3 раза.","opts":["6","1","4","5"],"a":0,"explain":"Подставляем A = 6: условие выполняется ровно у 3 пар. При остальных вариантах ответа количество «YES» другим."},{"num":7,"topic":"Адресация в сети Интернет","q":"Доступ к файлу book.pdf на сервере site.ru. осуществляется по протоколу http. Фрагменты адреса файла закодированы цифрами: 1) /; 2) pdf; 3) ru.; 4) http; 5) book; 6) site.; 7) .; 8) ://. Запишите последовательность цифр, которая образует адрес файла.","opts":["48631572","84631572","46831572","48361572"],"a":0,"explain":"Адрес файла: http://site.ru./book.pdf. Ему соответствует последовательность 48631572."},{"num":8,"topic":"Поисковые запросы в сети Интернет","q":"В языке запросов поискового сервера для обозначения «ИЛИ» используется символ «|», для «И» — символ «&». В таблице приведены запросы: Книга & (Роман | Повесть) — 880; Книга & Роман & Повесть — 210; Книга & Роман — 560. Найдите количество страниц по запросу Книга & Повесть.","opts":["530","500","520","550"],"a":0,"explain":"По формуле включений-исключений: 880 = 560 + искомое − 210. Отсюда искомое = 880 − 560 + 210 = 530."},{"num":9,"topic":"Анализ схем (графов)","q":"Сколько существует различных путей из пункта A в пункт G? Передвигаться можно только по стрелкам: A→B, A→C, B→D, B→F, C→D, C→E, D→E, E→G, F→G.","opts":["4","5","6","8"],"a":0,"explain":"Считаем пути с конца: число путей из каждой вершины равно сумме путей из следующих за ней вершин. Всего получается 4 различных путей."},{"num":10,"topic":"Запись чисел в разных системах счисления","q":"Среди чисел 10011₂, 22₁₀, 25₈ найдите наименьшее и запишите его в десятичной системе счисления.","opts":["19","22","21","20"],"a":0,"explain":"10011₂ = 19, 22₁₀ = 22, 25₈ = 21. Наименьшее число — 19."},{"num":11,"topic":"Поиск информации в файлах и каталогах","q":"В каталоге «Учебник» нужно найти параграф, в котором объясняются системы счисления. Что нужно сделать?","opts":["В поиске по содержимому каталога «Учебник» ввести «системы счисления» и открыть найденный файл","Открыть только обложку первого файла","Искать по названию файла слово «параграф»","Отсортировать файлы по алфавиту и просмотреть все вручную"],"a":0,"explain":"Ключевая фраза из условия — «системы счисления». Поиск по тексту файлов в нужном каталоге быстро приведёт к нужному параграфу."},{"num":12,"topic":"Определение количества и объёма файлов","q":"В каталоге находятся файлы: otchet.doc — 120 Кбайт; plan.docx — 90 Кбайт; spravka.doc — 45 Кбайт; foto.jpg — 400 Кбайт; text.doc — 30 Кбайт; tab.xls — 75 Кбайт. Сколько всего файлов с расширениями .doc и .docx содержится в каталоге?","opts":["4","2","3","5"],"a":0,"explain":"Подходят файлы: otchet.doc (120 Кбайт), plan.docx (90 Кбайт), spravka.doc (45 Кбайт), text.doc (30 Кбайт). Итого: 4."},{"num":13,"topic":"Задание 13 (13.1 или 13.2)","q":"Как выполняется задание 13 на ОГЭ по информатике?","opts":["Нужно выбрать одно из двух: 13.1 (презентация) или 13.2 (текстовый документ)","Нужно выполнить оба варианта: и 13.1, и 13.2","Нужно выполнить только 13.1, а 13.2 необязательно","Задание 13 выполняется устно без компьютера"],"a":0,"explain":"Задание 13 — альтернативное: экзаменуемый выбирает 13.1 (создание презентации) или 13.2 (набор и оформление текстового документа)."},{"num":14,"topic":"Обработка данных в электронной таблице","q":"В электронную таблицу внесли данные о грузоперевозках (строки 2–6):\nA: Дата | B: Откуда | C: Куда | D: Расстояние, км | E: Бензин, л | F: Масса, кг\n1 окт | Орехово | Дубки | 121 | 17 | 670\n2 окт | Орехово | Липки | 210 | 28 | 540\n2 окт | Липки | Вязово | 384 | 54 | 730\n3 окт | Орехово | Берёзки | 250 | 37 | 800\n3 окт | Осинки | Дубки | 190 | 25 | 600\nКакова средняя масса груза (в килограммах) по поездкам из Орехово?","opts":["670","650","660","680"],"a":0,"explain":"Из Орехово: 670, 540 и 800 кг. Среднее: (670 + 540 + 800) : 3 = 2010 : 3 = 670 кг."},{"num":15,"topic":"Составление программы для исполнителя «Робот»","q":"Исполнитель Робот находится в левом верхнем углу клетчатого поля размером 7×4 (7 клеток по горизонтали, 4 по вертикали) и смотрит вправо. Ему нужно попасть в правый нижний угол, двигаясь по верхней, а затем по правой границе поля, не задевая стен. Какой алгоритм подходит?","opts":["6 раз вправо, 3 раза вниз","3 раза вправо, 6 раз вниз","6 раз вправо, 4 раза вниз","7 раз вправо, 3 раза вниз"],"a":0,"explain":"От левого верхнего угла до правого нижнего нужно сделать 6 шагов по горизонтали и 3 шагов по вертикали в порядке, указанном в условии: 6 раз вправо, 3 раза вниз."},{"num":16,"topic":"Составление программы на языке программирования","q":"Программа должна подсчитать количество чисел, кратных 4, в последовательности из N чисел. Какой фрагмент нужно вставить вместо многоточия?\n\nk = 0\nfor i in range(N):\n    x = int(input())\n    ...\nprint(k)","opts":["if x % 4 == 0:\n    k += 1","if x % 4 != 0:\n    k += 1","if x // 4 == 0:\n    k += 1","k += x"],"a":0,"explain":"Число кратно 4, если остаток от деления на 4 равен нулю: x % 4 == 0. Тогда счётчик k увеличивается на 1."}]}];
+(function () {
+  'use strict';
 
-/* =========================================================
-   БАЗА ШТРАФНЫХ ВОПРОСОВ
-   ========================================================= */
-const PENALTY_QUESTIONS = [
-    { q: "Сколько бит в 0.5 Кбайтах?", opts: ["4096", "512", "1024", "2048"], a: 0 },
-    { q: "Переведи 1110₂ в десятичную.", opts: ["12", "14", "16", "10"], a: 1 },
-    { q: "Какое логическое выражение равносильно НЕ (A И B)?", opts: ["НЕ A И НЕ B", "НЕ A ИЛИ НЕ B", "A ИЛИ B", "A И B"], a: 1 },
-    { q: "Файл 1 Мбайт. Скорость 1 Мбит/с. Сколько секунд?", opts: ["1", "8", "10", "16"], a: 1 },
-    { q: "Какой минимальный бит нужен для кодирования 5 цветов?", opts: ["2", "3", "4", "5"], a: 1 },
-    { q: "s := 0\nдля i от 1 до 4\n  s := s + 2\nЧему равно s?", opts: ["6", "8", "10", "12"], a: 1 },
-    { q: "Путь A-B=3, B-C=4, A-C=8, C-D=2.\nПуть A→D?", opts: ["8", "9", "10", "11"], a: 1 },
-    { q: "Слово «Экзамен» в 8-битной кодировке.\nСколько байт?", opts: ["6", "7", "8", "9"], a: 1 },
-    { q: "Переведи 20₁₀ в двоичную.", opts: ["10100", "10010", "11000", "11100"], a: 0 },
-    { q: "Сколько Кбайт в 1/4 Мбайта?", opts: ["256", "512", "1024", "2048"], a: 0 },
-    { q: "Маша&(Оля|Катя)=100\nМаша&Оля&Катя=20\nМаша&Оля=60\nНайди Маша&Катя.", opts: ["40", "50", "60", "80"], a: 2 },
-    { q: "В корзине 16 шаров. Сколько бит на 1 шар?", opts: ["2", "4", "8", "16"], a: 1 },
-    { q: "s := 1\nдля i от 1 до 3\n  s := s * 3\nЧему равно s?", opts: ["9", "18", "27", "81"], a: 2 },
-    { q: "Переведи 1001₂ в десятичную.", opts: ["7", "8", "9", "10"], a: 2 },
-    { q: "Для какого X ложно:\n(X > 2) И (X < 5)", opts: ["3", "4", "5", "6"], a: 3 },
-    { q: "Файл 2 Мбайта. Скорость 4 Мбит/с.\nСколько секунд?", opts: ["2", "4", "8", "16"], a: 1 },
-    { q: "Сколько байт в 16 битах?", opts: ["1", "2", "4", "8"], a: 1 },
-    { q: "s := 0\nдля i от 1 до 5\n  s := s + i\nЧему равно s?", opts: ["10", "15", "20", "25"], a: 1 },
-    { q: "В URL http://test.ru/file.txt\nчто является файлом?", opts: ["http", "test.ru", "file.txt", "/"], a: 2 },
-    { q: "Чему равно НЕ (A ИЛИ B) И A?", opts: ["A", "B", "0", "1"], a: 2 },
-    { q: "Переведи 64₁₀ в двоичную.", opts: ["1000000", "100000", "1100000", "10000000"], a: 0 },
-    { q: "Сколько бит в 2 Кбайтах?", opts: ["1024", "2048", "16384", "8192"], a: 2 },
-    { q: "Путь A-B=2, B-C=3, A-C=7, C-D=1.\nПуть A→D?", opts: ["6", "7", "8", "9"], a: 0 },
-    { q: "Слово «Тест» в 16-битной кодировке.\nСколько байт?", opts: ["4", "8", "12", "16"], a: 1 }
-];
+  const TASKS_PER_LEVEL = 16;
+  const HIT_Y = 122;
+  const GRAVITY = 0.9;
+  const JUMP_POWER = 16;
+  const SPEED = 16;
+  const TIMER_SECONDS = 480;
+  const WORLD_EMOJI = ['🍄', '🌿', '⚡', '🌊', '🌋'];
 
-let penaltyPool = [];
-function initPenaltyPool() { penaltyPool = [...PENALTY_QUESTIONS].sort(() => Math.random() - 0.5); }
-function getNextPenaltyQuestion() {
-    if (penaltyPool.length === 0) initPenaltyPool();
-    return penaltyPool.pop();
-}
+  const state = {
+    levelIdx: 0,
+    qIdx: 0,
+    score: 0,
+    lives: 3,
+    isPenalty: false,
+    locked: true,
+    marioX: 50,
+    marioY: 0,
+    marioVY: 0,
+    isJumping: false,
+    targetBlockEl: null,
+    jumpTargetEl: null,
+    timeLeft: TIMER_SECONDS,
+    currentTask: null,
+    currentPenalty: null
+  };
 
-/* =========================================================
-   БАЗА ОСНОВНЫХ ВОПРОСОВ (13 УРОВНЕЙ)
-   ========================================================= */
-const LEVELS = [
-    { name: "Космос", theme: "theme-1", questions: [
-        { q: "Переведи число 45 из десятичной в двоичную.", opts: ["101101", "101100", "110101", "101110"], a: 0 },
-        { q: "Для какого X истинно:\nНЕ (X < 6) И (X < 7)", opts: ["5", "6", "7", "8"], a: 1 },
-        { q: "Сколько бит в 1 Кбайте?", opts: ["1024", "8192", "8000", "4096"], a: 1 },
-        { q: "Где хранится файл?\nD:\\ОГЭ\\Задания\\Задача.doc", opts: ["D:\\ОГЭ", "D:\\ОГЭ\\Задания", "Задания", "D:\\"], a: 1 },
-        { q: "s := 0\nдля i от 1 до 5\n  s := s + i\nЧему равно s?", opts: ["10", "15", "20", "25"], a: 1 },
-        { q: "Повтори 4 [Вперёд 50, Направо 90]\nКакая фигура?", opts: ["Квадрат", "Треугольник", "Ромб", "Круг"], a: 0 },
-        { q: "Слово «Привет» (6 букв) в 16-битной кодировке.\nСколько байт?", opts: ["6", "12", "16", "24"], a: 1 },
-        { q: "A–B=2, B–D=3, A–C=5, C–D=1, D–E=4.\nКратчайший путь A→E?", opts: ["7", "8", "9", "10"], a: 2 },
-        { q: "Чему равно НЕ (A ИЛИ B)?", opts: ["НЕ A И НЕ B", "НЕ A ИЛИ НЕ B", "A И B", "A ИЛИ B"], a: 0 },
-        { q: "Сообщение 32 бита, 8-битная кодировка.\nСколько символов?", opts: ["2", "4", "8", "16"], a: 1 },
-        { q: "В адресе http://school.ru/doc.txt\nчто является протоколом?", opts: ["http", "school.ru", "doc.txt", "//"], a: 0 },
-        { q: "Переведи 100000₂ в десятичную.", opts: ["16", "32", "64", "128"], a: 1 },
-        { q: "s := 1\nдля i от 1 до 4\n  s := s * 2\nЧему равно s?", opts: ["8", "12", "16", "32"], a: 2 },
-        { q: "Слово «ОГЭ» в 16-битной кодировке.\nСколько байт?", opts: ["3", "6", "9", "12"], a: 1 },
-        { q: "Маша&(Оля|Катя)=500\nМаша&Оля&Катя=100\nМаша&Оля=300\nНайди Маша&Катя.", opts: ["200", "300", "400", "500"], a: 1 },
-        { q: "если (s > 10) или (t > A): YES.\nПары: (5,2), (15,2), (5,12), (15,12), (10,5).\nНайди A, при котором YES ровно 3 раза.", opts: ["8", "10", "12", "15"], a: 1 }
-    ]},
-    { name: "Джунгли", theme: "theme-2", questions: [
-        { q: "Переведи 100000₂ в десятичную.", opts: ["16", "32", "64", "128"], a: 1 },
-        { q: "Для какого X истинно:\nНЕ (X < 5) И (X < 7)", opts: ["4", "5", "6", "7"], a: 1 },
-        { q: "Сколько Кбайт в 2 Мбайтах?", opts: ["1024", "2048", "4096", "8192"], a: 1 },
-        { q: "В адресе ftp://files.net/data.zip\nчто является сервером?", opts: ["ftp", "files.net", "data.zip", "://"], a: 1 },
-        { q: "s := 0\nдля i от 1 до 6\n  s := s + i\nЧему равно s?", opts: ["15", "21", "28", "36"], a: 1 },
-        { q: "Повтори 3 [Вперёд 40, Направо 120]\nКакая фигура?", opts: ["Квадрат", "Треугольник", "Шестиугольник", "Ромб"], a: 1 },
-        { q: "Слово «ОГЭ» в 16-битной кодировке.\nСколько байт?", opts: ["3", "6", "9", "12"], a: 1 },
-        { q: "A–B=1, B–C=2, A–C=5, C–D=3, B–D=6.\nКратчайший A→D?", opts: ["5", "6", "7", "8"], a: 1 },
-        { q: "Чему равно A И (B ИЛИ C)?", opts: ["(A И B) ИЛИ (A И C)", "(A ИЛИ B) И C", "A ИЛИ B ИЛИ C", "(A ИЛИ B) ИЛИ C"], a: 0 },
-        { q: "Сколько бит в 2 байтах?", opts: ["8", "16", "24", "32"], a: 1 },
-        { q: "Маша&(Оля|Катя)=700\nМаша&Оля&Катя=150\nМаша&Оля=400\nНайди Маша&Катя.", opts: ["300", "400", "450", "500"], a: 2 },
-        { q: "Переведи 27₁₀ в двоичную.", opts: ["11011", "10111", "11101", "10011"], a: 0 },
-        { q: "Файл: D:\\Работы\\Задачи\\prog.exe\nВ каком каталоге?", opts: ["D:\\", "D:\\Работы", "D:\\Работы\\Задачи", "prog.exe"], a: 2 },
-        { q: "если (s < 10) и (t > A): YES.\n(1,2), (11,2), (1,12), (11,12), (5,5).\nНайди A, при котором YES 2 раза.", opts: ["1", "3", "5", "7"], a: 1 },
-        { q: "s := 0\nдля i от 1 до 10\n  если i mod 2 = 0, то s := s + i\nЧему равно s?", opts: ["20", "25", "30", "35"], a: 2 },
-        { q: "Сообщение 24 бита, 8-битная кодировка.\nСколько символов?", opts: ["2", "3", "4", "6"], a: 1 }
-    ]},
-    { name: "Киберпанк", theme: "theme-3", questions: [
-        { q: "Переведи 46₁₀ в двоичную.", opts: ["101110", "101101", "110110", "101010"], a: 0 },
-        { q: "Сколько единиц в двоичной записи числа 46?", opts: ["2", "3", "4", "5"], a: 2 },
-        { q: "Для какого X истинно:\n(X > 10) И НЕ (X > 15)", opts: ["8", "10", "12", "16"], a: 2 },
-        { q: "Файл 4 Кбайт, скорость 1024 бит/с.\nСколько секунд?", opts: ["16", "24", "32", "48"], a: 2 },
-        { q: "s := 0\nдля i от 1 до 5\n  s := s + i*i\nЧему равно s?", opts: ["30", "45", "55", "65"], a: 2 },
-        { q: "8 стр × 40 строк × 32 символа.\n8 бит на символ. Объём в Кбайтах?", opts: ["5", "10", "15", "20"], a: 1 },
-        { q: "В адресе https://wiki.org/page.html\nчто является сервером?", opts: ["https", "wiki.org", "page.html", "://"], a: 1 },
-        { q: "A–B=3, A–C=2, B–C=1, B–D=4, C–D=2, C–E=5, D–E=1.\nПуть A→E?", opts: ["4", "5", "6", "7"], a: 1 },
-        { q: "Чему равно НЕ (A И B)?", opts: ["НЕ A И НЕ B", "НЕ A ИЛИ НЕ B", "A ИЛИ B", "НЕ A И B"], a: 1 },
-        { q: "Сколько Кбайт в 2048 байтах?", opts: ["1", "2", "4", "8"], a: 1 },
-        { q: "Переведи 111111₂ в десятичную.", opts: ["31", "63", "127", "255"], a: 1 },
-        { q: "Диана&(Аврора|Паллада)=800\nДиана&Аврора&Паллада=220\nДиана&Аврора=550\nНайди Диана&Паллада.", opts: ["430", "470", "500", "530"], a: 1 },
-        { q: "если (s > 5) ИЛИ (t < A): YES.\n(1,2), (6,2), (1,7), (6,7), (-1,-2).\nНайди A, при котором YES 3 раза.", opts: ["1", "2", "3", "4"], a: 1 },
-        { q: "Файл photo.jpg лежит в D:\\Фото\\Море.\nЗапиши полное имя файла.", opts: ["D:\\Фото", "D:\\Фото\\Море", "D:\\Фото\\Море\\photo.jpg", "photo.jpg"], a: 2 },
-        { q: "s := 0\nдля i от 1 до 4\n  s := s + i*i\nЧему равно s?", opts: ["20", "25", "30", "35"], a: 2 },
-        { q: "Сообщение 128 бит, 16-битная кодировка.\nСколько символов?", opts: ["4", "6", "8", "16"], a: 2 }
-    ]},
-    { name: "Океан", theme: "theme-4", questions: [
-        { q: "Сколько бит в 1 Мбайте?", opts: ["1048576", "8388608", "4194304", "16777216"], a: 1 },
-        { q: "Переведи 50₁₀ в двоичную.", opts: ["110010", "110100", "100110", "101010"], a: 0 },
-        { q: "Для какого X истинно:\nНЕ (X > 5) И (X > 3)", opts: ["2", "4", "6", "8"], a: 1 },
-        { q: "Повтори 6 [Вперёд 40, Направо 60]\nКакая фигура?", opts: ["Квадрат", "Треугольник", "Шестиугольник", "Ромб"], a: 2 },
-        { q: "s := 0\nдля i от 1 до 10\n  s := s + i\nЧему равно s?", opts: ["45", "50", "55", "60"], a: 2 },
-        { q: "Слово «Файл» в 16-битной кодировке.\nСколько байт?", opts: ["4", "8", "12", "16"], a: 1 },
-        { q: "A–B=2, A–C=4, B–C=1, B–D=5, C–D=2, D–E=3.\nПуть A→E?", opts: ["6", "7", "8", "9"], a: 2 },
-        { q: "Чему равно A ИЛИ (B И C)?", opts: ["(A ИЛИ B) И (A ИЛИ C)", "A И B И C", "A ИЛИ B ИЛИ C", "(A И B) ИЛИ C"], a: 0 },
-        { q: "В адресе https://ru.wikipedia.org/wiki\nчто является сервером?", opts: ["https", "ru.wikipedia.org", "wiki", "://"], a: 1 },
-        { q: "Файл 2 Кбайт, скорость 512 бит/с.\nСколько секунд?", opts: ["16", "24", "32", "48"], a: 2 },
-        { q: "Переведи 111₁₀ в восьмеричную.", opts: ["147", "157", "167", "177"], a: 1 },
-        { q: "Солнце&(Лето|Море)=400\nСолнце&Лето&Море=80\nСолнце&Лето=250\nНайди Солнце&Море.", opts: ["200", "230", "250", "280"], a: 1 },
-        { q: "если (s > 5) ИЛИ (t > A): YES.\n(1,2), (6,2), (1,7), (6,7), (5,5).\nНайди наименьшее A, при котором YES 2 раза.", opts: ["5", "6", "7", "8"], a: 2 },
-        { q: "Сколько байт в 4 Кбайтах?", opts: ["2048", "4096", "8192", "1024"], a: 1 },
-        { q: "Сообщение 24 бита, 8-битная кодировка.\nСколько символов?", opts: ["2", "3", "4", "6"], a: 1 },
-        { q: "s := 0\nдля i от 1 до 5\n  если i mod 2 = 1, то s := s + i\nЧему равно s?", opts: ["6", "9", "15", "20"], a: 1 }
-    ]},
-    { name: "Вулкан", theme: "theme-5", questions: [
-        { q: "Переведи 100₁₀ в двоичную.", opts: ["1100100", "1100010", "1010100", "1110000"], a: 0 },
-        { q: "Для какого X истинно:\n(X > 4) И НЕ (X > 8)", opts: ["3", "5", "9", "10"], a: 1 },
-        { q: "Файл 4 Кбайт, скорость 2048 бит/с.\nСколько секунд?", opts: ["8", "12", "16", "20"], a: 2 },
-        { q: "Повтори 8 [Вперёд 20, Направо 45]\nКакая фигура?", opts: ["Квадрат", "Шестиугольник", "Восьмиугольник", "Ромб"], a: 2 },
-        { q: "s := 0\nдля i от 1 до 6\n  s := s + i*i\nЧему равно s?", opts: ["81", "91", "101", "111"], a: 1 },
-        { q: "Слово «Кот» в 16-битной кодировке.\nСколько байт?", opts: ["3", "6", "9", "12"], a: 1 },
-        { q: "A–B=1, A–C=2, B–C=3, B–D=4, C–D=1, D–E=5.\nПуть A→E?", opts: ["7", "8", "9", "10"], a: 1 },
-        { q: "Чему равно НЕ (A) И НЕ (B)?", opts: ["НЕ (A ИЛИ B)", "НЕ (A И B)", "A ИЛИ B", "A И B"], a: 0 },
-        { q: "Доступ к файлу index.html на сервере site.com по протоколу https.\nhttps://site.com/index.html", opts: ["https", "site.com", "index.html", "site.com/index.html"], a: 1 },
-        { q: "Луна&(Звёзды|Планеты)=300\nЛуна&Звёзды&Планеты=50\nЛуна&Звёзды=180\nНайди Луна&Планеты.", opts: ["120", "170", "220", "270"], a: 1 },
-        { q: "Файл: D:\\Учёба\\Информатика\\тест.doc\nВ каком каталоге?", opts: ["D:\\", "D:\\Учёба", "D:\\Учёба\\Информатика", "тест.doc"], a: 2 },
-        { q: "Переведи 101₁₀ в восьмеричную.", opts: ["135", "145", "155", "165"], a: 1 },
-        { q: "если (s > 10) или (t > A): YES.\n(1,2), (11,2), (1,12), (11,12), (10,10).\nНайди наибольшее A, при котором YES 3 раза.", opts: ["10", "11", "12", "13"], a: 1 },
-        { q: "Сколько байт в 8 Кбайтах?", opts: ["4096", "8192", "16384", "1024"], a: 1 },
-        { q: "Найди 5! (факториал пяти).", opts: ["60", "80", "100", "120"], a: 3 },
-        { q: "Слово «Код» в 8-битной кодировке.\nСколько байт?", opts: ["2", "3", "4", "6"], a: 1 }
-    ]},
-    { name: "Арктика", theme: "theme-6", questions: [
-        { q: "Сколько бит в 1/8 Кбайта?", opts: ["1024", "2048", "512", "4096"], a: 0 },
-        { q: "Переведи 33₁₀ в двоичную.", opts: ["100001", "100010", "110001", "101001"], a: 0 },
-        { q: "Для какого X ложно:\nНЕ (X > 2) И (X < 5)", opts: ["3", "4", "2", "1"], a: 0 },
-        { q: "A–B=4, B–C=2, A–C=5, C–D=3.\nПуть A→D?", opts: ["8", "9", "10", "7"], a: 0 },
-        { q: "s := 0\nдля i от 1 до 4\n  s := s + i*2\nЧему равно s?", opts: ["10", "20", "15", "25"], a: 1 },
-        { q: "Слово «Мир» в 16-битной кодировке.\nСколько байт?", opts: ["3", "6", "9", "12"], a: 1 },
-        { q: "В URL ftp://test.ru/file.txt\nчто является протоколом?", opts: ["ftp", "test.ru", "file.txt", "://"], a: 0 },
-        { q: "Сколько существует путей из A в D?\nA→B, A→C, B→C, B→D, C→D", opts: ["2", "3", "4", "5"], a: 1 },
-        { q: "Чему равно A И (НЕ B)?", opts: ["A И B", "A И НЕ B", "НЕ A И B", "НЕ (A И B)"], a: 1 },
-        { q: "Переведи 111₁₀ в двоичную.", opts: ["1101111", "110111", "1110111", "1001111"], a: 0 },
-        { q: "Файл 8 Кбайт, скорость 4096 бит/с.\nСколько секунд?", opts: ["16", "24", "32", "8"], a: 0 },
-        { q: "Поиск: Коты & (Собаки | Птицы) = 500\nКоты & Собаки & Птицы = 50\nКоты & Собаки = 200\nНайди Коты & Птицы.", opts: ["300", "350", "400", "250"], a: 1 },
-        { q: "если (s > 2) И (t < A): YES.\n(1,1), (3,1), (1,5), (3,5), (2,3).\nНайди A, при котором YES 2 раза.", opts: ["5", "6", "7", "8"], a: 1 },
-        { q: "Сколько байт в 16 Кбайтах?", opts: ["16384", "8192", "32768", "65536"], a: 0 },
-        { q: "Найди 4! (факториал четырёх).", opts: ["12", "24", "16", "32"], a: 1 },
-        { q: "Слово «Дом» в 8-битной кодировке.\nСколько байт?", opts: ["2", "3", "4", "6"], a: 1 }
-    ]},
-    { name: "Пустыня", theme: "theme-7", questions: [
-        { q: "Переведи 25₁₀ в двоичную.", opts: ["11001", "11010", "10011", "11101"], a: 0 },
-        { q: "Для какого X истинно:\n(X > 5) ИЛИ НЕ (X > 3)", opts: ["2", "4", "6", "8"], a: 2 },
-        { q: "Сколько бит в 1/2 Кбайта?", opts: ["4096", "2048", "1024", "8192"], a: 0 },
-        { q: "Повтори 5 [Вперёд 20, Направо 72]\nКакая фигура?", opts: ["Пятиугольник", "Шестиугольник", "Восьмиугольник", "Квадрат"], a: 0 },
-        { q: "s := 0\nдля i от 1 до 3\n  s := s + i*i*i\nЧему равно s?", opts: ["36", "27", "45", "18"], a: 0 },
-        { q: "Слово «Тест» в 8-битной кодировке.\nСколько бит?", opts: ["32", "16", "24", "8"], a: 0 },
-        { q: "В URL http://edu.ru/index.html\nчто является сервером?", opts: ["http", "edu.ru", "index.html", "/"], a: 1 },
-        { q: "A–B=1, B–C=2, A–C=4, C–D=3, B–D=6.\nПуть A→D?", opts: ["5", "6", "7", "8"], a: 1 },
-        { q: "Чему равно НЕ (A ИЛИ B) И A?", opts: ["A", "B", "0", "1"], a: 2 },
-        { q: "Переведи 1011₂ в десятичную.", opts: ["9", "11", "13", "15"], a: 1 },
-        { q: "Файл 2 Кбайт, скорость 1024 бит/с.\nСколько секунд?", opts: ["8", "16", "24", "32"], a: 1 },
-        { q: "Поиск: Лето & (Море | Солнце) = 800\nЛето & Море & Солнце = 100\nЛето & Море = 400\nНайди Лето & Солнце.", opts: ["300", "400", "500", "600"], a: 2 },
-        { q: "если (s > 10) ИЛИ (t > A): YES.\n(5,2), (15,2), (5,12), (15,12), (10,10).\nНайди наименьшее A, при котором YES 3 раза.", opts: ["9", "10", "11", "12"], a: 1 },
-        { q: "Сколько байт в 1 Мбайте?", opts: ["1024", "1048576", "2048", "512"], a: 1 },
-        { q: "Слово «Байт» в 16-битной кодировке.\nСколько байт?", opts: ["4", "8", "12", "16"], a: 1 },
-        { q: "Сколько существует путей из A в C?\nA→B, A→C, B→C", opts: ["1", "2", "3", "4"], a: 1 }
-    ]},
-    { name: "Лес", theme: "theme-8", questions: [
-        { q: "Переведи 50₁₀ в восьмеричную.", opts: ["62", "72", "52", "42"], a: 0 },
-        { q: "Для какого X ложно:\n(X > 2) И (X < 5)", opts: ["3", "4", "5", "2"], a: 2 },
-        { q: "Сколько бит в 1/4 Мбайта?", opts: ["2097152", "1048576", "4194304", "524288"], a: 0 },
-        { q: "s := 0\nдля i от 1 до 10\n  если i mod 2 = 0, то s := s + i\nЧему равно s?", opts: ["30", "20", "25", "40"], a: 0 },
-        { q: "Повтори 3 [Вперёд 50, Направо 120]\nКакая фигура?", opts: ["Квадрат", "Треугольник", "Ромб", "Круг"], a: 1 },
-        { q: "Слово «Год» в 16-битной кодировке.\nСколько бит?", opts: ["48", "24", "16", "32"], a: 0 },
-        { q: "В URL https://test.ru/file.txt\nчто является протоколом?", opts: ["https", "test.ru", "file.txt", "://"], a: 0 },
-        { q: "A–B=2, B–C=3, A–C=4, C–D=1, B–D=5.\nПуть A→D?", opts: ["5", "6", "7", "8"], a: 0 },
-        { q: "Чему равно A ИЛИ (НЕ B)?", opts: ["A И B", "A ИЛИ НЕ B", "НЕ A И B", "НЕ (A И B)"], a: 1 },
-        { q: "Переведи 1001₂ в десятичную.", opts: ["7", "8", "9", "10"], a: 2 },
-        { q: "Файл 4 Кбайт, скорость 1024 бит/с.\nСколько секунд?", opts: ["16", "32", "24", "48"], a: 1 },
-        { q: "Поиск: Кот & (Пес | Мышь) = 600\nКот & Пес & Мышь = 100\nКот & Пес = 300\nНайди Кот & Мышь.", opts: ["300", "400", "500", "200"], a: 1 },
-        { q: "если (s < 5) И (t > A): YES.\n(1,2), (6,2), (1,7), (6,7), (5,5).\nНайди A, при котором YES 2 раза.", opts: ["1", "2", "3", "4"], a: 0 },
-        { q: "Сколько байт в 1/2 Кбайта?", opts: ["512", "1024", "256", "2048"], a: 0 },
-        { q: "Слово «Сеть» в 8-битной кодировке.\nСколько байт?", opts: ["4", "8", "12", "16"], a: 0 },
-        { q: "Сколько существует путей из A в D?\nA→B, A→C, B→C, B→D, C→D", opts: ["2", "3", "4", "5"], a: 1 }
-    ]},
-    { name: "Город", theme: "theme-9", questions: [
-        { q: "Переведи 100₁₀ в восьмеричную.", opts: ["144", "154", "134", "124"], a: 0 },
-        { q: "Для какого X истинно:\n(X > 10) И НЕ (X > 15)", opts: ["8", "10", "12", "16"], a: 2 },
-        { q: "Сколько бит в 1/8 Мбайта?", opts: ["1048576", "524288", "2097152", "4194304"], a: 0 },
-        { q: "Повтори 6 [Вперёд 30, Направо 60]\nКакая фигура?", opts: ["Шестиугольник", "Квадрат", "Треугольник", "Ромб"], a: 0 },
-        { q: "s := 0\nдля i от 1 до 4\n  s := s + i*i\nЧему равно s?", opts: ["30", "20", "25", "35"], a: 0 },
-        { q: "Слово «Код» в 16-битной кодировке.\nСколько байт?", opts: ["6", "3", "9", "12"], a: 0 },
-        { q: "В URL ftp://files.net/data.zip\nчто является сервером?", opts: ["ftp", "files.net", "data.zip", "://"], a: 1 },
-        { q: "A–B=1, B–C=2, A–C=5, C–D=3, B–D=6.\nПуть A→D?", opts: ["5", "6", "7", "8"], a: 1 },
-        { q: "Чему равно НЕ (A И B) И A?", opts: ["A", "B", "0", "1"], a: 2 },
-        { q: "Переведи 111111₂ в десятичную.", opts: ["31", "63", "127", "255"], a: 1 },
-        { q: "Файл 8 Кбайт, скорость 2048 бит/с.\nСколько секунд?", opts: ["16", "32", "24", "48"], a: 1 },
-        { q: "Поиск: Маша & (Оля | Катя) = 700\nМаша & Оля & Катя = 150\nМаша & Оля = 400\nНайди Маша & Катя.", opts: ["300", "400", "450", "500"], a: 2 },
-        { q: "если (s > 5) ИЛИ (t > A): YES.\n(1,2), (6,2), (1,7), (6,7), (5,5).\nНайди наибольшее A, при котором YES 2 раза.", opts: ["5", "6", "7", "8"], a: 2 },
-        { q: "Сколько байт в 2 Кбайтах?", opts: ["2048", "1024", "4096", "8192"], a: 0 },
-        { q: "Слово «Мир» в 8-битной кодировке.\nСколько байт?", opts: ["3", "6", "9", "12"], a: 0 },
-        { q: "Сколько существует путей из A в C?\nA→B, A→C, B→C", opts: ["1", "2", "3", "4"], a: 1 }
-    ]},
-    { name: "Горы", theme: "theme-10", questions: [
-        { q: "Переведи 101010₂ в десятичную.", opts: ["42", "44", "46", "48"], a: 0 },
-        { q: "Для какого X ложно:\n(X > 2) И (X < 5)", opts: ["3", "4", "5", "2"], a: 2 },
-        { q: "Сколько бит в 1/16 Кбайта?", opts: ["512", "1024", "256", "2048"], a: 0 },
-        { q: "s := 0\nдля i от 1 до 5\n  если i mod 2 = 1, то s := s + i\nЧему равно s?", opts: ["6", "9", "15", "20"], a: 1 },
-        { q: "Повтори 4 [Вперёд 40, Направо 90]\nКакая фигура?", opts: ["Квадрат", "Треугольник", "Ромб", "Круг"], a: 0 },
-        { q: "Слово «Бит» в 16-битной кодировке.\nСколько байт?", opts: ["6", "8", "3", "12"], a: 0 },
-        { q: "В URL http://test.ru/file.txt\nчто является файлом?", opts: ["http", "test.ru", "file.txt", "/"], a: 2 },
-        { q: "A–B=2, B–C=1, A–C=5, C–D=2.\nПуть A→D?", opts: ["5", "6", "7", "8"], a: 0 },
-        { q: "Чему равно A И (B ИЛИ C)?", opts: ["(A И B) ИЛИ (A И C)", "(A ИЛИ B) И C", "A ИЛИ B ИЛИ C", "(A ИЛИ B) ИЛИ C"], a: 0 },
-        { q: "Переведи 64₁₀ в двоичную.", opts: ["1000000", "100000", "1100000", "10000000"], a: 0 },
-        { q: "Файл 2 Кбайт, скорость 512 бит/с.\nСколько секунд?", opts: ["16", "24", "32", "48"], a: 2 },
-        { q: "Поиск: Солнце & (Лето | Море) = 400\nСолнце & Лето & Море = 80\nСолнце & Лето = 250\nНайди Солнце & Море.", opts: ["200", "230", "250", "280"], a: 1 },
-        { q: "если (s > 5) ИЛИ (t > A): YES.\n(1,2), (6,2), (1,7), (6,7), (5,5).\nНайди наименьшее A, при котором YES 2 раза.", opts: ["5", "6", "7", "8"], a: 2 },
-        { q: "Сколько байт в 4 Кбайтах?", opts: ["2048", "4096", "8192", "1024"], a: 1 },
-        { q: "Слово «Файл» в 8-битной кодировке.\nСколько байт?", opts: ["4", "8", "12", "16"], a: 0 },
-        { q: "Сколько существует путей из A в D?\nA→B, A→C, B→D, C→D", opts: ["2", "3", "4", "1"], a: 0 }
-    ]},
-    { name: "Луна", theme: "theme-11", questions: [
-        { q: "Переведи 77₁₀ в двоичную.", opts: ["1001101", "1001011", "1101101", "1011101"], a: 0 },
-        { q: "Для какого X истинно:\n(X > 5) И НЕ (X > 8)", opts: ["4", "6", "9", "10"], a: 1 },
-        { q: "Сколько бит в 1/32 Мбайта?", opts: ["262144", "524288", "1048576", "131072"], a: 0 },
-        { q: "Повтори 3 [Вперёд 10, Направо 120]\nКакая фигура?", opts: ["Треугольник", "Квадрат", "Шестиугольник", "Ромб"], a: 0 },
-        { q: "s := 0\nдля i от 1 до 3\n  s := s + i*i\nЧему равно s?", opts: ["14", "12", "16", "18"], a: 0 },
-        { q: "Слово «Кот» в 8-битной кодировке.\nСколько байт?", opts: ["3", "6", "9", "12"], a: 0 },
-        { q: "В URL https://wiki.org/page.html\nчто является сервером?", opts: ["https", "wiki.org", "page.html", "://"], a: 1 },
-        { q: "A–B=3, A–C=2, B–C=1, B–D=4, C–D=2.\nПуть A→D?", opts: ["4", "5", "6", "7"], a: 0 },
-        { q: "Чему равно НЕ (A И B)?", opts: ["НЕ A И НЕ B", "НЕ A ИЛИ НЕ B", "A ИЛИ B", "НЕ A И B"], a: 1 },
-        { q: "Переведи 1111₂ в десятичную.", opts: ["15", "13", "17", "19"], a: 0 },
-        { q: "Файл 4 Кбайт, скорость 2048 бит/с.\nСколько секунд?", opts: ["8", "12", "16", "20"], a: 2 },
-        { q: "Поиск: Луна & (Звёзды | Планеты) = 300\nЛуна & Звёзды & Планеты = 50\nЛуна & Звёзды = 180\nНайди Луна & Планеты.", opts: ["120", "170", "220", "270"], a: 1 },
-        { q: "если (s > 10) или (t > A): YES.\n(1,2), (11,2), (1,12), (11,12), (10,10).\nНайди наибольшее A, при котором YES 3 раза.", opts: ["10", "11", "12", "13"], a: 1 },
-        { q: "Сколько байт в 8 Кбайтах?", opts: ["4096", "8192", "16384", "1024"], a: 1 },
-        { q: "Найди 5! (факториал пяти).", opts: ["60", "80", "100", "120"], a: 3 },
-        { q: "Слово «Код» в 8-битной кодировке.\nСколько байт?", opts: ["2", "3", "4", "6"], a: 1 }
-    ]},
-    { name: "Преисподняя", theme: "theme-12", questions: [
-        { q: "Переведи 128₁₀ в двоичную.", opts: ["10000000", "1000000", "11000000", "11111111"], a: 0 },
-        { q: "Для какого X ложно:\n(X > 7) И НЕ (X > 10)", opts: ["8", "10", "11", "7"], a: 2 },
-        { q: "Сколько бит в 1/64 Мбайта?", opts: ["131072", "65536", "262144", "524288"], a: 0 },
-        { q: "Повтори 6 [Вперёд 20, Направо 60]\nКакая фигура?", opts: ["Шестиугольник", "Квадрат", "Треугольник", "Ромб"], a: 0 },
-        { q: "s := 0\nдля i от 1 до 4\n  s := s + i*2\nЧему равно s?", opts: ["20", "16", "24", "12"], a: 0 },
-        { q: "Слово «Байт» в 16-битной кодировке.\nСколько бит?", opts: ["64", "32", "16", "48"], a: 0 },
-        { q: "В URL ftp://test.ru/file.txt\nчто является протоколом?", opts: ["ftp", "test.ru", "file.txt", "://"], a: 0 },
-        { q: "A–B=2, B–C=3, A–C=6, C–D=4, B–D=5.\nПуть A→D?", opts: ["7", "8", "9", "10"], a: 0 },
-        { q: "Чему равно A ИЛИ (B И C)?", opts: ["(A ИЛИ B) И (A ИЛИ C)", "A И B И C", "A ИЛИ B ИЛИ C", "(A И B) ИЛИ C"], a: 0 },
-        { q: "Переведи 10000₂ в десятичную.", opts: ["16", "32", "8", "64"], a: 0 },
-        { q: "Файл 16 Кбайт, скорость 8192 бит/с.\nСколько секунд?", opts: ["16", "32", "8", "24"], a: 0 },
-        { q: "Поиск: Диана & (Аврора | Паллада) = 800\nДиана & Аврора & Паллада = 220\nДиана & Аврора = 550\nНайди Диана & Паллада.", opts: ["430", "470", "500", "530"], a: 1 },
-        { q: "если (s > 5) ИЛИ (t < A): YES.\n(1,2), (6,2), (1,7), (6,7), (-1,-2).\nНайди A, при котором YES 3 раза.", opts: ["1", "2", "3", "4"], a: 1 },
-        { q: "Сколько байт в 1/4 Мбайта?", opts: ["262144", "524288", "1048576", "131072"], a: 0 },
-        { q: "Слово «Сеть» в 16-битной кодировке.\nСколько байт?", opts: ["8", "4", "12", "16"], a: 0 },
-        { q: "Сколько существует путей из A в D?\nA→B, B→C, B→D, A→C, C→D", opts: ["3", "4", "5", "2"], a: 0 }
-    ]},
-    { name: "Финал", theme: "theme-13", questions: [
-        { q: "Переведи 200₁₀ в двоичную.", opts: ["11001000", "11000100", "11101000", "11001001"], a: 0 },
-        { q: "Для какого X истинно:\nНЕ (X < 2) И (X > 5)", opts: ["1", "2", "5", "6"], a: 3 },
-        { q: "Сколько бит в 1/128 Мбайта?", opts: ["65536", "131072", "32768", "262144"], a: 0 },
-        { q: "Повтори 8 [Вперёд 10, Направо 45]\nКакая фигура?", opts: ["Восьмиугольник", "Шестиугольник", "Квадрат", "Ромб"], a: 0 },
-        { q: "s := 0\nдля i от 1 до 5\n  s := s + i*i*i\nЧему равно s?", opts: ["225", "125", "250", "300"], a: 0 },
-        { q: "Слово «Информатика» в 8-битной кодировке.\nСколько байт?", opts: ["11", "22", "33", "44"], a: 0 },
-        { q: "В URL https://obr.org/rus.doc\nЗапиши последовательность цифр (1-doc, 2-rus, 3-org, 4-https, 5-obr, 6-/, 7-://, 8-.).", opts: ["475836281", "475836172", "475863281", "475836821"], a: 0 },
-        { q: "A–B=1, A–C=2, B–C=3, B–D=4, C–D=1, D–E=5.\nПуть A→E?", opts: ["7", "8", "9", "10"], a: 1 },
-        { q: "Чему равно НЕ (A) И НЕ (B)?", opts: ["НЕ (A ИЛИ B)", "НЕ (A И B)", "A ИЛИ B", "A И B"], a: 0 },
-        { q: "Переведи 11111111₂ в десятичную.", opts: ["255", "127", "511", "1023"], a: 0 },
-        { q: "Файл 1 Мбайт, скорость 1 Мбит/с.\nСколько секунд?", opts: ["1", "8", "10", "16"], a: 1 },
-        { q: "Поиск: Маша & (Оля | Катя) = 500\nМаша & Оля & Катя = 100\nМаша & Оля = 300\nНайди Маша & Катя.", opts: ["200", "300", "400", "500"], a: 1 },
-        { q: "если (s > 10) или (t > A): YES.\n(5,2), (15,2), (5,12), (15,12), (10,5).\nНайди A, при котором YES ровно 3 раза.", opts: ["8", "10", "12", "15"], a: 1 },
-        { q: "Сколько байт в 1/8 Мбайта?", opts: ["131072", "262144", "524288", "65536"], a: 0 },
-        { q: "Найди 6! (факториал шести).", opts: ["720", "360", "120", "640"], a: 0 },
-        { q: "Слово «Финал» в 16-битной кодировке.\nСколько байт?", opts: ["10", "20", "15", "25"], a: 0 }
-    ]}
-];
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    menu: $('main-menu'),
+    game: $('game-screen'),
+    levelsGrid: $('levelsGrid'),
+    score: $('scoreDisplay'),
+    level: $('levelDisplay'),
+    progress: $('qProgress'),
+    lives: $('livesDisplay'),
+    timer: $('shuffleTimerDisplay'),
+    taskLabel: $('taskLabel'),
+    question: $('questionText'),
+    shuffleNotice: $('shuffleNotice'),
+    playArea: $('playArea'),
+    blockRow: $('blockRow'),
+    mario: $('mario'),
+    modal: $('modal'),
+    mTitle: $('modalTitle'),
+    mEmoji: $('modalEmoji'),
+    mText: $('modalText'),
+    mBtn: $('modalBtn'),
+    backBtn: $('backToMenuBtn')
+  };
 
-/* =========================================================
-   ЗВУКИ
-   ========================================================= */
-let audioCtx = null;
-function initAudio() { 
-    if (!audioCtx) {
-        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  let timerInterval = null;
+  let audioCtx = null;
+  let modalAction = null;
+  let feedbackTimeout = null;
+
+  function getBlocks() {
+    return Array.from(els.blockRow.children);
+  }
+
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
     }
-}
+    return arr;
+  }
 
-function playSound(type) {
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    } catch (e) { audioCtx = null; }
+  }
+
+  function playSound(kind) {
     if (!audioCtx) return;
     try {
-        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        const now = audioCtx.currentTime;
-        
-        if (type === 'coin') { 
-            osc.type='square'; osc.frequency.setValueAtTime(987.77,now); osc.frequency.setValueAtTime(1318.51,now+0.1); gain.gain.setValueAtTime(0.1,now); gain.gain.exponentialRampToValueAtTime(0.01,now+0.4); osc.start(now); osc.stop(now+0.4); 
-        }
-        else if (type === 'die') { 
-            osc.type='sawtooth'; osc.frequency.setValueAtTime(300,now); osc.frequency.exponentialRampToValueAtTime(50,now+0.8); gain.gain.setValueAtTime(0.1,now); gain.gain.exponentialRampToValueAtTime(0.01,now+0.8); osc.start(now); osc.stop(now+0.8); 
-        }
-        else if (type === 'bump') { 
-            osc.type='square'; osc.frequency.setValueAtTime(150,now); osc.frequency.exponentialRampToValueAtTime(80,now+0.2); gain.gain.setValueAtTime(0.1,now); gain.gain.exponentialRampToValueAtTime(0.01,now+0.2); osc.start(now); osc.stop(now+0.2); 
-        }
-        else if (type === 'powerup') { 
-            osc.type='triangle'; osc.frequency.setValueAtTime(440,now); osc.frequency.linearRampToValueAtTime(880,now+0.2); osc.frequency.linearRampToValueAtTime(1760,now+0.4); gain.gain.setValueAtTime(0.1,now); gain.gain.linearRampToValueAtTime(0.01,now+0.5); osc.start(now); osc.stop(now+0.5); 
-        }
-        else if (type === 'shuffle') { 
-            osc.type='sine'; osc.frequency.setValueAtTime(400,now); osc.frequency.exponentialRampToValueAtTime(800,now+0.1); osc.frequency.exponentialRampToValueAtTime(400,now+0.2); gain.gain.setValueAtTime(0.1,now); gain.gain.exponentialRampToValueAtTime(0.01,now+0.3); osc.start(now); osc.stop(now+0.3); 
-        }
-        // НОВЫЙ СТРАШНЫЙ ЗВУК ПРИ ОШИБКЕ
-        else if (type === 'scream') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(120, now);
-            osc.frequency.exponentialRampToValueAtTime(40, now + 0.6);
-            gain.gain.setValueAtTime(0.15, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
-            osc.start(now);
-            osc.stop(now + 0.6);
-            
-            // Добавляем второй слой для жути
-            const osc2 = audioCtx.createOscillator();
-            const gain2 = audioCtx.createGain();
-            osc2.connect(gain2); gain2.connect(audioCtx.destination);
-            osc2.type = 'square';
-            osc2.frequency.setValueAtTime(80, now);
-            osc2.frequency.exponentialRampToValueAtTime(30, now + 0.5);
-            gain2.gain.setValueAtTime(0.1, now);
-            gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-            osc2.start(now); osc2.stop(now + 0.5);
-        }
-    } catch(e) {}
-}
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      if (kind === 'coin') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(987.77, now);
+        osc.frequency.setValueAtTime(1318.51, now + 0.1);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now); osc.stop(now + 0.3);
+      } else if (kind === 'bump') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.2);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now); osc.stop(now + 0.2);
+      } else if (kind === 'die') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(50, now + 0.7);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+        osc.start(now); osc.stop(now + 0.7);
+      } else {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.linearRampToValueAtTime(880, now + 0.2);
+        osc.frequency.linearRampToValueAtTime(1320, now + 0.4);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.linearRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now); osc.stop(now + 0.45);
+      }
+    } catch (e) { /* звук не критичен */ }
+  }
 
-/* =========================================================
-   СОСТОЯНИЕ И ФИЗИКА
-   ========================================================= */
-const state = { 
-    levelIdx: 0, qIdx: 0, score: 0, lives: 3, isPenalty: false, locked: false, 
-    marioX: 50, marioY: 0, marioVY: 0, isJumping: false, targetX: null,
-    timeLeft: 480, currentPenaltyTask: null
-};
+  function clearTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    if (feedbackTimeout) { clearTimeout(feedbackTimeout); feedbackTimeout = null; }
+  }
 
-const elements = {
-    menu: document.getElementById('main-menu'), game: document.getElementById('game-screen'),
-    question: document.getElementById('questionText'), blockRow: document.getElementById('blockRow'),
-    mario: document.getElementById('mario'), score: document.getElementById('scoreDisplay'),
-    level: document.getElementById('levelDisplay'), progress: document.getElementById('qProgress'),
-    lives: document.getElementById('livesDisplay'), playArea: document.getElementById('playArea'),
-    modal: document.getElementById('modal'), mTitle: document.getElementById('modalTitle'),
-    mEmoji: document.getElementById('modalEmoji'), mText: document.getElementById('modalText'),
-    mMedia: document.getElementById('modalMedia'), mBtn: document.getElementById('modalBtn'),
-    timerDisplay: document.getElementById('shuffleTimerDisplay'),
-    grid: document.getElementById('levels-grid')
-};
+  function later(fn, ms) {
+    if (feedbackTimeout) clearTimeout(feedbackTimeout);
+    feedbackTimeout = setTimeout(function () {
+      feedbackTimeout = null;
+      fn();
+    }, ms);
+  }
 
-const BLOCK_Y = 180;
-const GRAVITY = 0.8;
-const JUMP_POWER = 17;
-const SPEED = 15;
-
-/* =========================================================
-   ГЕНЕРАЦИЯ МЕНЮ
-   ========================================================= */
-function renderMenu() {
-    elements.grid.innerHTML = '';
-    LEVELS.forEach((lvl, i) => {
-        const btn = document.createElement('button');
-        btn.className = 'level-btn';
-        btn.innerHTML = `${lvl.name} <span>Уровень ${i + 1}</span>`;
-        btn.onclick = () => startGame(i);
-        elements.grid.appendChild(btn);
-    });
-}
-renderMenu();
-
-/* =========================================================
-   ТАЙМЕР ПЕРЕМЕШИВАНИЯ
-   ========================================================= */
-let timerInterval;
-function startShuffleTimer() {
-    clearInterval(timerInterval);
-    state.timeLeft = 280;
-    updateTimerDisplay();
-    timerInterval = setInterval(() => {
-        if (state.locked || elements.game.style.display === 'none' || elements.modal.classList.contains('active')) return;
-        state.timeLeft--;
-        updateTimerDisplay();
-        if (state.timeLeft <= 0) { shuffleAnswers(); state.timeLeft = 280; }
-    }, 1000);
-}
-
-function updateTimerDisplay() {
+  function paintTimer() {
     const m = Math.floor(state.timeLeft / 60);
     const s = state.timeLeft % 60;
-    elements.timerDisplay.textContent = `${m}:${s.toString().padStart(2, '0')}`;
-    elements.timerDisplay.style.color = state.timeLeft < 60 ? '#e52521' : '#ff8c00';
-}
+    els.timer.textContent = m + ':' + String(s).padStart(2, '0');
+    els.timer.style.color = state.timeLeft < 60 ? '#e52521' : '#ff8c00';
+  }
 
-function shuffleAnswers() {
-    const blocks = Array.from(elements.blockRow.children);
-    if (blocks.length === 0) return;
-    for (let i = blocks.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [blocks[i], blocks[j]] = [blocks[j], blocks[i]];
-    }
-    elements.blockRow.innerHTML = '';
-    blocks.forEach(block => elements.blockRow.appendChild(block));
+  function startShuffleTimer() {
+    clearTimer();
+    state.timeLeft = TIMER_SECONDS;
+    paintTimer();
+    timerInterval = setInterval(function () {
+      if (state.locked || els.game.style.display === 'none' || els.modal.classList.contains('active')) return;
+      state.timeLeft--;
+      paintTimer();
+      if (state.timeLeft <= 0) {
+        shuffleAnswers();
+        state.timeLeft = TIMER_SECONDS;
+        paintTimer();
+      }
+    }, 1000);
+  }
+
+  function shuffleAnswers() {
+    const blocks = getBlocks();
+    if (blocks.length < 2) return;
+    shuffleArray(blocks);
+    blocks.forEach(function (b) { els.blockRow.appendChild(b); });
+    els.blockRow.classList.add('shake');
+    setTimeout(function () { els.blockRow.classList.remove('shake'); }, 500);
+    els.shuffleNotice.hidden = false;
     playSound('shuffle');
-    elements.blockRow.classList.add('shake');
-    setTimeout(() => elements.blockRow.classList.remove('shake'), 500);
-    const originalText = elements.question.innerHTML;
-    elements.question.innerHTML = `<span style="color:#e52521; font-weight:bold; display:block; margin-bottom:10px;">⏳ ВРЕМЯ ВЫШЛО! ОТВЕТЫ ПЕРЕМЕШАНЫ.</span>${originalText}`;
-}
+  }
 
-/* =========================================================
-   ИГРОВОЙ ЦИКЛ
-   ========================================================= */
-function gameLoop() {
-    if (elements.game.style.display === 'none') { requestAnimationFrame(gameLoop); return; }
-    if (state.targetX !== null) {
-        if (Math.abs(state.marioX - state.targetX) <= SPEED) { state.marioX = state.targetX; state.targetX = null; jump(); }
-        else if (state.marioX < state.targetX) { state.marioX += SPEED; } else { state.marioX -= SPEED; }
+  function updateHUD() {
+    els.score.textContent = String(state.score);
+    els.level.textContent = (state.levelIdx + 1) + '/5';
+    els.progress.textContent = state.isPenalty ? 'ШТРАФ' : (Math.min(state.qIdx + 1, TASKS_PER_LEVEL) + '/' + TASKS_PER_LEVEL);
+    els.lives.textContent = '❤️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, 3 - state.lives));
+  }
+
+  function closeModal() {
+    els.modal.classList.remove('active');
+    els.mText.replaceChildren();
+    modalAction = null;
+  }
+
+  function showModal(opts) {
+    els.mTitle.textContent = opts.title;
+    els.mTitle.style.color = opts.color || '#2e8b3a';
+    els.mEmoji.textContent = opts.emoji || '';
+    els.mEmoji.style.display = opts.emoji ? 'block' : 'none';
+    els.mText.replaceChildren();
+    if (opts.score) {
+      const score = document.createElement('div');
+      score.className = 'modal-score';
+      score.textContent = opts.score;
+      els.mText.appendChild(score);
     }
-    if (state.isJumping) {
-        state.marioY += state.marioVY;
-        state.marioVY -= GRAVITY;
-        if (state.marioY <= 0) { state.marioY = 0; state.marioVY = 0; state.isJumping = false; }
-        if (state.marioVY > 0 && state.marioY >= BLOCK_Y - 10 && state.marioY <= BLOCK_Y + 40) {
-            const blocks = document.querySelectorAll('.q-block');
-            for (let i = 0; i < blocks.length; i++) {
-                const bx = blocks[i].offsetLeft; const bw = blocks[i].offsetWidth;
-                if (state.marioX + 40 > bx && state.marioX < bx + bw) {
-                    state.marioY = BLOCK_Y; state.marioVY = 0; state.isJumping = false;
-                    triggerAnswer(i); break;
-                }
-            }
-        }
+    if (opts.text) {
+      const p = document.createElement('div');
+      p.textContent = opts.text;
+      els.mText.appendChild(p);
     }
-    elements.mario.style.left = state.marioX + 'px';
-    elements.mario.style.bottom = state.marioY + 'px';
-    requestAnimationFrame(gameLoop);
-}
-requestAnimationFrame(gameLoop);
+    if (opts.explain) {
+      const box = document.createElement('div');
+      box.className = 'feedback-explanation';
+      box.textContent = opts.explain;
+      els.mText.appendChild(box);
+    }
+    els.mBtn.textContent = opts.button || 'Продолжить';
+    modalAction = opts.onClick || null;
+    els.modal.classList.add('active');
+    els.mBtn.focus();
+  }
 
-/* =========================================================
-   УПРАВЛЕНИЕ
-   ========================================================= */
-document.addEventListener('keydown', (e) => {
-    if (state.locked || elements.game.style.display === 'none') return;
-    if (e.key === 'ArrowLeft') { state.targetX = null; state.marioX = Math.max(0, state.marioX - SPEED); elements.mario.style.transform = "scaleX(-1)"; }
-    else if (e.key === 'ArrowRight') { state.targetX = null; state.marioX = Math.min(elements.playArea.offsetWidth - 50, state.marioX + SPEED); elements.mario.style.transform = "scaleX(1)"; }
-    else if (e.key === 'ArrowUp' || e.key === ' ') { e.preventDefault(); jump(); }
-});
-
-function jump() { if (!state.isJumping && !state.locked) { state.isJumping = true; state.marioVY = JUMP_POWER; } }
-function moveToBlock(index) { if (state.locked) return; const block = document.querySelectorAll('.q-block')[index]; state.targetX = block.offsetLeft + (block.offsetWidth / 2) - 25; elements.mario.style.transform = "scaleX(1)"; }
-
-/* =========================================================
-   ИГРОВАЯ ЛОГИКА
-   ========================================================= */
-function startGame(levelIdx) {
-    initAudio(); 
-    initPenaltyPool();
-    state.levelIdx = levelIdx; state.qIdx = 0; state.score = 0; state.lives = 3; state.isPenalty = false;
-    
-    document.body.className = LEVELS[levelIdx].theme;
-    elements.menu.style.display = 'none'; elements.game.style.display = 'flex'; elements.level.textContent = levelIdx + 1;
-    loadQuestion();
-}
-
-function updateHUD() {
-    elements.score.textContent = state.score; elements.progress.textContent = (state.qIdx + 1) + '/16';
-    elements.lives.textContent = '❤️'.repeat(state.lives) + '🖤'.repeat(3 - state.lives);
-}
-
-function loadQuestion() {
-    if (state.qIdx >= 16) { endGame(true); return; }
-    state.locked = false; state.marioX = 50; state.marioY = 0; state.marioVY = 0; state.isJumping = false; state.targetX = null;
-    
-    const qData = state.isPenalty ? state.currentPenaltyTask : LEVELS[state.levelIdx].questions[state.qIdx];
-    elements.question.textContent = (state.isPenalty ? "[ШТРАФ] " : "") + qData.q;
-    elements.blockRow.innerHTML = '';
-    
-    const opts = qData.opts.map((text, i) => ({ text, isCorrect: i === qData.a }));
-    opts.sort(() => Math.random() - 0.5);
-
-    opts.forEach((opt, i) => {
-        const block = document.createElement('div');
-        block.className = 'q-block';
-        if (state.isPenalty) block.style.background = '#ff8c00';
-        block.innerHTML = `<span>${opt.text}</span>`;
-        block.onclick = () => moveToBlock(i);
-        block.dataset.correct = opt.isCorrect;
-        elements.blockRow.appendChild(block);
+  function renderMenu() {
+    els.levelsGrid.replaceChildren();
+    LEVELS.forEach(function (level, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'level-btn';
+      const title = document.createElement('span');
+      title.textContent = WORLD_EMOJI[idx] + ' МИР ' + (idx + 1) + ': ' + level.name.toUpperCase();
+      const small = document.createElement('small');
+      small.textContent = 'Вариант ' + (idx + 1) + ' · 16 заданий ОГЭ';
+      btn.appendChild(title);
+      btn.appendChild(document.createTextNode(' '));
+      btn.appendChild(small);
+      btn.addEventListener('click', function () { startGame(idx); });
+      els.levelsGrid.appendChild(btn);
     });
+  }
+
+  function showMenu() {
+    clearTimer();
+    closeModal();
+    state.locked = true;
+    state.isPenalty = false;
+    state.currentPenalty = null;
+    state.currentTask = null;
+    els.game.style.display = 'none';
+    els.menu.style.display = 'block';
+    els.blockRow.replaceChildren();
+    els.question.textContent = 'Загрузка задания…';
+    els.taskLabel.textContent = '';
+    els.mario.textContent = '👨‍🔧';
+    els.mario.style.transform = 'none';
+    els.mario.style.left = '50px';
+    els.mario.style.bottom = '8px';
+    document.body.className = 'theme-space';
+  }
+
+  function startGame(levelIdx) {
+    if (!LEVELS[levelIdx]) return;
+    initAudio();
+    clearTimer();
+    closeModal();
+    state.levelIdx = levelIdx;
+    state.qIdx = 0;
+    state.score = 0;
+    state.lives = 3;
+    state.isPenalty = false;
+    state.currentPenalty = null;
+    state.currentTask = null;
+    state.locked = false;
+    document.body.className = LEVELS[levelIdx].theme;
+    els.menu.style.display = 'none';
+    els.game.style.display = 'flex';
+    els.mario.textContent = '👨‍🔧';
+    els.mario.style.transform = 'none';
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    let task;
+    if (state.isPenalty && state.currentPenalty) {
+      task = state.currentPenalty;
+    } else {
+      if (state.qIdx >= TASKS_PER_LEVEL) { endGame(); return; }
+      task = LEVELS[state.levelIdx].questions[state.qIdx];
+    }
+    if (!task) { gameOver('Не удалось загрузить задание.'); return; }
+    state.currentTask = task;
+    state.locked = false;
+    state.marioX = 50;
+    state.marioY = 0;
+    state.marioVY = 0;
+    state.isJumping = false;
+    state.targetBlockEl = null;
+    state.jumpTargetEl = null;
+    els.taskLabel.textContent = state.isPenalty
+      ? 'ШТРАФНОЕ ЗАДАНИЕ · ' + task.topic
+      : 'ЗАДАНИЕ ' + task.num + ' · ' + task.topic;
+    els.question.textContent = task.q;
+    els.shuffleNotice.hidden = true;
+    els.blockRow.replaceChildren();
+    const opts = task.opts.map(function (text, idx) { return { text: text, isCorrect: idx === task.a }; });
+    shuffleArray(opts);
+    opts.forEach(function (opt) {
+      const block = document.createElement('div');
+      block.className = 'q-block';
+      block.setAttribute('role', 'button');
+      block.tabIndex = 0;
+      block.dataset.correct = String(opt.isCorrect);
+      const span = document.createElement('span');
+      span.textContent = opt.text;
+      block.appendChild(span);
+      block.addEventListener('click', function () { moveToBlock(block); });
+      block.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          moveToBlock(block);
+        }
+      });
+      els.blockRow.appendChild(block);
+    });
+    els.mario.textContent = '👨‍🔧';
+    els.mario.style.transform = 'none';
+    els.mario.style.left = state.marioX + 'px';
+    els.mario.style.bottom = '8px';
     updateHUD();
     startShuffleTimer();
-}
+  }
 
-function triggerAnswer(index) {
-    if (state.locked) return;
+  function jump() {
+    if (state.locked || state.isJumping || state.jumpTargetEl) return;
+    state.isJumping = true;
+    state.marioVY = JUMP_POWER;
+  }
+
+  function moveToBlock(blockEl) {
+    if (state.locked || !blockEl || state.targetBlockEl || state.jumpTargetEl || state.isJumping) return;
+    state.targetBlockEl = blockEl;
+    els.mario.style.transform = 'scaleX(1)';
+  }
+
+  function triggerAnswer(blockEl) {
+    if (state.locked || !blockEl) return;
     state.locked = true;
-    clearInterval(timerInterval);
-
-    const block = document.querySelectorAll('.q-block')[index];
-    const isCorrect = block.dataset.correct === 'true';
-    
-    block.style.transform = "translateY(-10px)";
-    setTimeout(() => block.style.transform = "translateY(0)", 150);
-
-    if (isCorrect) {
-        playSound('coin'); block.style.background = '#43b047'; block.innerHTML = '🪙';
-        state.score += 100 + (state.isPenalty ? 0 : 20);
-        setTimeout(() => showReward(), 600);
-    } else {
-        playSound('scream'); // Страшный звук при ошибке
-        block.style.background = '#555'; block.innerHTML = '💀';
-        document.querySelectorAll('.q-block').forEach(b => { if (b.dataset.correct === 'true') b.style.background = '#43b047'; });
-        setTimeout(() => handlePenalty(), 800);
+    clearTimer();
+    const blocks = getBlocks();
+    const correct = blockEl.dataset.correct === 'true';
+    blockEl.classList.add(correct ? 'is-correct' : 'is-wrong');
+    if (!correct) {
+      blocks.forEach(function (b) { if (b.dataset.correct === 'true') b.classList.add('is-correct'); });
     }
-}
-
-/* =========================================================
-   БОНУСЫ И ШТРАФЫ
-   ========================================================= */
-const relaxBonuses = [
-    { title: "ПЕРЕЗАГРУЗКА", emoji: "🐈", text: "Закрой глаза на 5 секунд. Представь, что гладишь котика. Сделай глубокий вдох и выдох." },
-    { title: "ПЕРЕРЫВ", emoji: "☕", text: "Сделай глоток воды. Разомни шею и плечи. Ты отлично справляешься!" },
-    { title: "МЕДИТАЦИЯ", emoji: "🧘", text: "Вдох на 4 счета, задержка на 4, выдох на 4. Повтори 3 раза." }
-];
-
-function showReward() {
-    elements.mMedia.innerHTML = '';
-    elements.mMedia.classList.remove('active');
-
-    if (state.isPenalty) {
-        state.isPenalty = false;
-        elements.modal.classList.add('active');
-        elements.mTitle.textContent = "ИСПЫТАНИЕ ПРОЙДЕНО!";
-        elements.mTitle.style.color = "#43b047";
-        elements.mEmoji.textContent = "🏆";
-        elements.mEmoji.style.display = "block";
-        elements.mText.innerHTML = "Ты справился со штрафным заданием и сохранил прогресс!";
-        elements.mBtn.onclick = () => { elements.modal.classList.remove('active'); state.qIdx++; loadQuestion(); };
-        return;
-    }
-
-    const roll = Math.random();
-    elements.modal.classList.add('active');
-    elements.mTitle.style.color = "#43b047";
-
-    if (roll < 0.30) {
-        const relax = relaxBonuses[Math.floor(Math.random() * relaxBonuses.length)];
-        elements.mTitle.textContent = "ОТЛИЧНО!";
-        elements.mEmoji.textContent = relax.emoji;
-        elements.mEmoji.style.display = "block";
-        elements.mText.innerHTML = `<b>${relax.title}</b><br><br>${relax.text}`;
-    } 
-    else if (roll < 0.40) {
-        elements.mTitle.textContent = "ПОБЕДА!";
-        elements.mEmoji.textContent = "🪙";
-        elements.mEmoji.style.display = "block";
-        elements.mText.innerHTML = "Ты получаешь бонусные монеты!<br>+20 очков.";
-        state.score += 20;
-        updateHUD();
-    } 
-    else {
-        const media = MEDIA_REWARDS[Math.floor(Math.random() * MEDIA_REWARDS.length)];
-        elements.mTitle.textContent = media.title;
-        elements.mEmoji.style.display = "none";
-        elements.mText.innerHTML = media.text;
-        elements.mMedia.classList.add('active');
-
-        if (media.type === 'link') {
-            elements.mMedia.innerHTML = `<a href="${media.url}" target="_blank" class="media-link-btn">${media.btnText || 'Открыть ссылку'}</a>`;
-        }
-    }
-
-    elements.mBtn.onclick = () => {
-        elements.modal.classList.remove('active');
-        elements.mMedia.innerHTML = '';
-        state.qIdx++;
-        loadQuestion();
-    };
-}
-
-function handlePenalty() {
-    if (state.isPenalty) { gameOver(); return; }
-    const roll = Math.random();
-    if (roll < 0.20) { gameOver(); } 
-    else {
-        state.currentPenaltyTask = getNextPenaltyQuestion();
-        elements.modal.classList.add('active');
-        elements.mTitle.textContent = "ШТРАФНОЕ ЗАДАНИЕ!";
-        elements.mTitle.style.color = "#ff8c00";
-        elements.mEmoji.textContent = "⚠️";
-        elements.mEmoji.style.display = "block";
-        elements.mText.innerHTML = "Марио дает тебе второй шанс.<br>Реши дополнительное задание!";
-        
-        elements.mBtn.onclick = () => {
-            elements.modal.classList.remove('active'); 
-            state.isPenalty = true; 
-            state.lives--; 
-            updateHUD();
-            if (state.lives <= 0) { gameOver(); return; }
+    const task = state.currentTask;
+    if (correct) {
+      playSound('coin');
+      const gained = state.isPenalty ? 50 : 100;
+      state.score += gained;
+      updateHUD();
+      later(function () {
+        showModal({
+          title: state.isPenalty ? 'ШТРАФ ПРОЙДЕН!' : 'ВЕРНО!',
+          color: '#2e8b3a',
+          emoji: state.isPenalty ? '🏆' : '🪙',
+          score: '+' + gained + ' монет',
+          explain: task && task.explain ? task.explain : '',
+          button: 'Продолжить',
+          onClick: function () {
+            closeModal();
+            if (state.isPenalty) {
+              state.isPenalty = false;
+              state.currentPenalty = null;
+            }
+            state.qIdx++;
             loadQuestion();
-        };
+          }
+        });
+      }, 420);
+    } else {
+      playSound('bump');
+      if (state.isPenalty) {
+        later(function () { gameOver('Штрафное задание не пройдено.'); }, 600);
+        return;
+      }
+      state.lives = Math.max(0, state.lives - 1);
+      updateHUD();
+      if (state.lives <= 0) {
+        later(function () { gameOver('Жизни закончились.'); }, 650);
+        return;
+      }
+      later(function () {
+        showModal({
+          title: 'ШТРАФНОЕ ЗАДАНИЕ',
+          color: '#c05a00',
+          emoji: '⚠️',
+          text: 'Неверный ответ! Ты потерял одну жизнь.\nЧтобы продолжить, реши дополнительное задание по ОГЭ.',
+          explain: task ? 'Верный ответ: ' + task.opts[task.a] : '',
+          button: 'Выполнить штрафное задание',
+          onClick: function () {
+            closeModal();
+            state.isPenalty = true;
+            state.currentPenalty = getNextPenaltyQuestion(task);
+            loadQuestion();
+          }
+        });
+      }, 650);
     }
-}
+  }
 
-function gameOver() {
-    clearInterval(timerInterval);
+  function getNextPenaltyQuestion(excludeTask) {
+    const all = [];
+    LEVELS.forEach(function (lvl) {
+      lvl.questions.forEach(function (q) { all.push(q); });
+    });
+    const pool = all.filter(function (q) { return !excludeTask || q.q !== excludeTask.q; });
+    return pool[Math.floor(Math.random() * pool.length)] || all[0];
+  }
+
+  function gameOver(reason) {
+    clearTimer();
+    state.locked = true;
+    state.isPenalty = false;
     playSound('die');
-    elements.mario.textContent = "👻";
-    elements.mario.style.transform = "translateY(-50px) rotate(180deg)";
-    elements.modal.classList.add('active');
-    elements.mTitle.textContent = "GAME OVER";
-    elements.mTitle.style.color = "#e52521";
-    elements.mEmoji.textContent = "💀";
-    elements.mEmoji.style.display = "block";
-    elements.mText.innerHTML = "Марио проиграл!<br>Твой прогресс сброшен. Придется начать уровень заново.";
-    elements.mBtn.textContent = "В главное меню";
-    elements.mBtn.onclick = () => {
-        elements.modal.classList.remove('active');
-        elements.mario.textContent = "👨‍🔧";
-        elements.mario.style.transform = "translateY(0) rotate(0deg)";
-        elements.game.style.display = 'none'; elements.menu.style.display = 'block';
-    };
-}
+    els.mario.textContent = '👻';
+    els.mario.style.transform = 'translateY(-40px) rotate(180deg)';
+    showModal({
+      title: 'GAME OVER',
+      color: '#c41d1d',
+      emoji: '💀',
+      text: (reason ? reason + '\n' : '') + 'Монет набрано: ' + state.score + '. Попробуй ещё раз!',
+      button: 'В главное меню',
+      onClick: function () { closeModal(); showMenu(); }
+    });
+  }
 
-function endGame(win) {
-    clearInterval(timerInterval);
-    if (win) {
-        playSound('powerup');
-        elements.modal.classList.add('active');
-        elements.mTitle.textContent = "УРОВЕНЬ ПРОЙДЕН!";
-        elements.mTitle.style.color = "#ffd700";
-        elements.mEmoji.textContent = "👑";
-        elements.mEmoji.style.display = "block";
-        elements.mText.innerHTML = `Ты прошел уровень «${LEVELS[state.levelIdx].name}»!<br>Счет: <b>${state.score}</b> монет.`;
-        elements.mBtn.textContent = "В главное меню";
-        elements.mBtn.onclick = () => {
-            elements.modal.classList.remove('active');
-            elements.game.style.display = 'none'; elements.menu.style.display = 'block';
-        };
+  function endGame() {
+    clearTimer();
+    state.locked = true;
+    playSound('powerup');
+    showModal({
+      title: 'ВАРИАНТ ПРОЙДЕН!',
+      color: '#b07a00',
+      emoji: '👑',
+      text: 'Ты прошёл мир «' + LEVELS[state.levelIdx].name + '»!\nЗаданий выполнено: 16 из 16.\nМонет набрано: ' + state.score + '.',
+      button: 'В главное меню',
+      onClick: function () { closeModal(); showMenu(); }
+    });
+  }
+
+  function gameLoop() {
+    if (els.game.style.display !== 'none') {
+      if (state.targetBlockEl) {
+        const blocks = getBlocks();
+        const block = state.targetBlockEl;
+        if (!blocks.includes(block)) {
+          state.targetBlockEl = null;
+        } else {
+          const pr = els.playArea.getBoundingClientRect();
+          const br = block.getBoundingClientRect();
+          const maxX = Math.max(0, els.playArea.clientWidth - 48);
+          const target = Math.max(0, Math.min(maxX, br.left - pr.left + br.width / 2 - 24));
+          if (Math.abs(state.marioX - target) <= SPEED) {
+            state.marioX = target;
+            state.targetBlockEl = null;
+            state.jumpTargetEl = block;
+            state.isJumping = true;
+            state.marioVY = JUMP_POWER;
+          } else {
+            state.marioX += state.marioX < target ? SPEED : -SPEED;
+          }
+        }
+      }
+      if (state.isJumping) {
+        state.marioY += state.marioVY;
+        state.marioVY -= GRAVITY;
+        if (state.jumpTargetEl && state.marioY >= HIT_Y) {
+          const target = state.jumpTargetEl;
+          state.jumpTargetEl = null;
+          state.isJumping = false;
+          state.marioY = 0;
+          state.marioVY = 0;
+          els.mario.style.left = state.marioX + 'px';
+          els.mario.style.bottom = '8px';
+          triggerAnswer(target);
+        } else if (!state.jumpTargetEl && state.marioVY > 0 && state.marioY >= HIT_Y && state.marioY <= HIT_Y + 28) {
+          const pr = els.playArea.getBoundingClientRect();
+          const center = pr.left + state.marioX + 24;
+          const blocks = getBlocks();
+          const hit = blocks.find(function (b) {
+            const r = b.getBoundingClientRect();
+            return center >= r.left && center <= r.right;
+          });
+          if (hit) {
+            state.isJumping = false;
+            state.marioY = 0;
+            state.marioVY = 0;
+            els.mario.style.left = state.marioX + 'px';
+            els.mario.style.bottom = '8px';
+            triggerAnswer(hit);
+          }
+        }
+        if (state.isJumping && state.marioY <= 0) {
+          state.marioY = 0;
+          state.marioVY = 0;
+          state.isJumping = false;
+        }
+      }
+      els.mario.style.left = state.marioX + 'px';
+      if (!state.locked) els.mario.style.bottom = (8 + state.marioY) + 'px';
     }
-}
+    window.requestAnimationFrame(gameLoop);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (els.game.style.display === 'none' || state.locked || els.modal.classList.contains('active')) return;
+    if (e.target && typeof e.target.closest === 'function' && e.target.closest('.q-block')) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (state.targetBlockEl || state.jumpTargetEl || state.isJumping) return;
+      e.preventDefault();
+      const maxX = Math.max(0, els.playArea.clientWidth - 48);
+      state.marioX = Math.max(0, Math.min(maxX, state.marioX + (e.key === 'ArrowRight' ? SPEED : -SPEED)));
+      els.mario.style.transform = e.key === 'ArrowLeft' ? 'scaleX(-1)' : 'scaleX(1)';
+    } else if (e.key === 'ArrowUp' || e.key === ' ') {
+      e.preventDefault();
+      jump();
+    }
+  });
+
+  els.mBtn.addEventListener('click', function () {
+    if (typeof modalAction === 'function') modalAction();
+  });
+  els.backBtn.addEventListener('click', showMenu);
+
+  renderMenu();
+  window.requestAnimationFrame(gameLoop);
+})();
+
 </script>
-    <a href="index.html" class="back-btn">↩ ВЕРНУТЬСЯ К ТРЕНАЖЕРУ</a>
 </body>
 </html>
